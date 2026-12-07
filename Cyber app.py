@@ -12,43 +12,77 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .main-banner {
-        padding: 1.2rem 1.5rem;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        color: #f8fafc;
+    .stApp {
+        background-color: #f7fafc;
+        color: #1e293b;
+    }
+    .soft-header {
+        padding: 1.35rem 1.6rem;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #e9f2fb 0%, #e8f5ef 100%);
+        border: 1px solid #cfe2f3;
         margin-bottom: 1.2rem;
     }
-    .main-banner h1 {
+    .soft-header h1 {
         margin: 0;
-        font-size: 1.75rem;
-        color: #ffffff;
+        font-size: 1.7rem;
+        color: #143652;
+        font-weight: 700;
     }
-    .main-banner p {
+    .soft-header p {
         margin: 0.4rem 0 0 0;
-        color: #cbd5e1;
+        color: #2c5245;
         font-size: 0.98rem;
     }
-    .alert-box {
-        padding: 0.9rem 1.1rem;
-        border-radius: 10px;
-        border-left: 5px solid #ef4444;
-        background-color: rgba(239, 68, 68, 0.10);
-        margin-top: 0.5rem;
+    .info-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        box-shadow: 0 2px 8px rgba(37, 92, 138, 0.05);
     }
-    .safe-box {
+    .accent-blue-box {
+        background-color: #eef5fc;
+        border: 1px solid #cde0f5;
+        border-left: 5px solid #3b82f6;
+        border-radius: 12px;
         padding: 0.9rem 1.1rem;
-        border-radius: 10px;
-        border-left: 5px solid #22c55e;
-        background-color: rgba(34, 197, 94, 0.10);
-        margin-top: 0.5rem;
+        color: #1e3a5f;
+        margin-top: 0.6rem;
+    }
+    .accent-sage-box {
+        background-color: #edf8f2;
+        border: 1px solid #c9ebd8;
+        border-left: 5px solid #2e8b67;
+        border-radius: 12px;
+        padding: 0.9rem 1.1rem;
+        color: #194d39;
+        margin-top: 0.6rem;
+    }
+    .alert-soft {
+        background-color: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-left: 5px solid #e11d48;
+        border-radius: 12px;
+        padding: 0.95rem 1.15rem;
+        color: #881337;
+        margin-top: 0.7rem;
+    }
+    .safe-soft {
+        background-color: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-left: 5px solid #10b981;
+        border-radius: 12px;
+        padding: 0.95rem 1.15rem;
+        color: #065f46;
+        margin-top: 0.7rem;
     }
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown("""
-<div class="main-banner">
-    <h1>Cloud Server / API Anomaly & Cyber Traffic Forecasting</h1>
+<div class="soft-header">
+    <h1>Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
     <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
 </div>
 """, unsafe_allow_html=True)
@@ -92,20 +126,25 @@ except Exception as e:
     st.error(f"Error loading model or sample data: {e}")
     st.stop()
 
-# Top Summary Metrics
+# Top Summary Metrics with Two-Tone Light Accents
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("LSTM Test Accuracy", "88.37%", "+2.37% vs Basic RNN")
-m2.metric("LSTM F1-Score", "0.9044", "Held-Out Test Set")
-m3.metric("LSTM ROC-AUC", "0.9674", "Strong Separation")
-m4.metric("Sequence Window", "20 Steps × 39 Feats", "Chronological Split")
+with m1:
+    st.markdown('<div class="accent-blue-box"><strong>LSTM Test Accuracy</strong><h2 style="margin:0.2rem 0;color:#1d4ed8;">88.37%</h2><small>+2.37% vs Basic RNN</small></div>', unsafe_allow_html=True)
+with m2:
+    st.markdown('<div class="accent-sage-box"><strong>LSTM F1-Score</strong><h2 style="margin:0.2rem 0;color:#15803d;">0.9044</h2><small>Held-Out Test Set</small></div>', unsafe_allow_html=True)
+with m3:
+    st.markdown('<div class="accent-blue-box"><strong>LSTM ROC-AUC</strong><h2 style="margin:0.2rem 0;color:#1d4ed8;">0.9674</h2><small>Strong Class Separation</small></div>', unsafe_allow_html=True)
+with m4:
+    st.markdown('<div class="accent-sage-box"><strong>Sequence Window</strong><h2 style="margin:0.2rem 0;color:#15803d;">20 × 39</h2><small>Chronological Split</small></div>', unsafe_allow_html=True)
 
-st.divider()
+st.markdown("<br>", unsafe_allow_html=True)
 
-# Interactive Single Window Inspector
-st.subheader("Interactive Window Inspector")
+# Interactive Single Window Inspector & Comparison
+st.subheader("Interactive Window Inspector & Model Comparison")
 left_col, right_col = st.columns([1.1, 1.4])
 
 with left_col:
+    st.markdown('<div class="info-card">', unsafe_allow_html=True)
     idx = st.slider(
         "Choose Test Window Index",
         min_value=0,
@@ -123,18 +162,20 @@ with left_col:
 
     if pred == 1:
         st.markdown(
-            f'<div class="alert-box"><strong>Anomaly / Attack Detected</strong><br>'
+            f'<div class="alert-soft"><strong>Anomaly / Attack Detected</strong><br>'
             f'Predicted: <b>Attack (1)</b> | Actual: <b>{"Attack (1)" if actual == 1 else "Normal (0)"}</b></div>',
             unsafe_allow_html=True
         )
     else:
         st.markdown(
-            f'<div class="safe-box"><strong>Normal Traffic Pattern</strong><br>'
+            f'<div class="safe-soft"><strong>Normal Traffic Pattern</strong><br>'
             f'Predicted: <b>Normal (0)</b> | Actual: <b>{"Attack (1)" if actual == 1 else "Normal (0)"}</b></div>',
             unsafe_allow_html=True
         )
+    st.markdown('</div>', unsafe_allow_html=True)
 
 with right_col:
+    st.markdown('<div class="info-card">', unsafe_allow_html=True)
     st.write("**Model Comparison (Held-Out Test Set)**")
     comp_df = pd.DataFrame({
         "Model": ["Basic RNN (SimpleRNN)", "LSTM"],
@@ -145,11 +186,13 @@ with right_col:
         "ROC-AUC": ["-", "0.9674"]
     })
     st.dataframe(comp_df, use_container_width=True, hide_index=True)
-    st.caption(
-        "LSTM outperforms Basic RNN due to gating mechanisms that retain sequential traffic patterns across 20 time steps."
+    st.markdown(
+        '<div class="accent-sage-box"><small><strong>Key Insight:</strong> LSTM captures 20-step sequential dependencies better than Basic RNN with higher accuracy, F1-score, and ROC-AUC.</small></div>',
+        unsafe_allow_html=True
     )
+    st.markdown('</div>', unsafe_allow_html=True)
 
-st.divider()
+st.markdown("<br>", unsafe_allow_html=True)
 
 # Batch Overview + Chart
 st.subheader("Batch Predictions Overview (First 15 Windows)")
@@ -164,8 +207,10 @@ batch_df = pd.DataFrame({
     "Result": ["Correct" if a == p else "Mismatch" for a, p in zip(y_sample[:15], preds_15)]
 })
 
+st.markdown('<div class="info-card">', unsafe_allow_html=True)
 tab1, tab2 = st.tabs(["Predictions Table", "Attack Probability Chart"])
 with tab1:
     st.dataframe(batch_df, use_container_width=True, hide_index=True)
 with tab2:
-    st.bar_chart(batch_df.set_index("Window")["Attack_Prob"])
+    st.bar_chart(batch_df.set_index("Window")["Attack_Prob"], color="#3b82f6")
+st.markdown('</div>', unsafe_allow_html=True)
