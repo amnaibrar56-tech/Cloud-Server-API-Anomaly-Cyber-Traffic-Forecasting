@@ -153,10 +153,6 @@ if "current_user" not in st.session_state:
     st.session_state.current_user = ""
 if "active_project" not in st.session_state:
     st.session_state.active_project = None
-if "project_a_opened" not in st.session_state:
-    st.session_state.project_a_opened = False
-if "project_b_opened" not in st.session_state:
-    st.session_state.project_b_opened = False
 if "users" not in st.session_state:
     st.session_state.users = _load_users()
 
@@ -307,8 +303,6 @@ def show_auth_screen():
                     st.session_state.logged_in = True
                     st.session_state.current_user = clean_email
                     st.session_state.active_project = None
-                    st.session_state.project_a_opened = False
-                    st.session_state.project_b_opened = False
                     st.rerun()
                 else:
                     st.error("Invalid email or password.")
@@ -326,8 +320,6 @@ def show_auth_screen():
                     st.session_state.logged_in = True
                     st.session_state.current_user = clean_new
                     st.session_state.active_project = None
-                    st.session_state.project_a_opened = False
-                    st.session_state.project_b_opened = False
                     st.rerun()
                 else:
                     st.warning("Please enter both email and password.")
@@ -362,8 +354,6 @@ def show_dashboard():
         st.session_state.logged_in = False
         st.session_state.current_user = ""
         st.session_state.active_project = None
-        st.session_state.project_a_opened = False
-        st.session_state.project_b_opened = False
         st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -383,7 +373,6 @@ def show_dashboard():
         st.markdown("<br>", unsafe_allow_html=True)
         if st.button("Open PROJECT A", use_container_width=True, type="primary"):
             st.session_state.active_project = "A"
-            st.session_state.project_a_opened = False
             st.rerun()
 
     with c2:
@@ -400,66 +389,41 @@ def show_dashboard():
         st.markdown("<br>", unsafe_allow_html=True)
         if st.button("Open PROJECT B", use_container_width=True, type="primary"):
             st.session_state.active_project = "B"
-            st.session_state.project_b_opened = False
             st.rerun()
 
 
 def render_project_a():
     if st.button("← Back to Dashboard"):
         st.session_state.active_project = None
-        st.session_state.project_a_opened = False
         st.rerun()
 
     st.markdown(
-        f"""
-        <div class="card-sky" style="margin-top:0.5rem;margin-bottom:1rem;">
-            <h3 style="margin:0 0 0.4rem 0;color:#143652;">PROJECT A — ASL Sign Language Classifier</h3>
-            <p style="margin:0 0 0.5rem 0;">
-                <a href="{PROJECT_A_URL}" target="_blank"><strong>🔗 Project A Link: {PROJECT_A_URL}</strong></a>
-            </p>
-            <p style="margin:0;color:#1e293b;">
-                <strong>Project Overview:</strong> Deep learning image classification application trained to recognize American Sign Language (ASL) hand gestures. Click the link above to open in a new tab or click the button below to launch the embedded workspace.
-            </p>
+        """
+        <div class="soft-header">
+            <h1>PROJECT A — ASL Sign Language Classifier</h1>
+            <p>Deep learning sign language classification application</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    if st.button("Launch Project A Workspace", type="primary"):
-        st.session_state.project_a_opened = True
-        st.rerun()
-
-    if st.session_state.project_a_opened:
-        st.markdown("<br>", unsafe_allow_html=True)
-        st.components.v1.iframe(PROJECT_A_URL, height=780, scrolling=True)
+    st.components.v1.iframe(PROJECT_A_URL, height=780, scrolling=True)
 
 
 def render_project_b():
     if st.button("← Back to Dashboard"):
         st.session_state.active_project = None
-        st.session_state.project_b_opened = False
         st.rerun()
 
     st.markdown(
         """
-        <div class="card-mint" style="margin-top:0.5rem;margin-bottom:1rem;">
-            <h3 style="margin:0 0 0.4rem 0;color:#134e4a;">PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h3>
-            <p style="margin:0 0 0.5rem 0;">
-                <strong>🔗 Project B Workspace:</strong> Click <em>"Launch Project B Workspace"</em> below to open the interactive forecasting and anomaly detection view.
-            </p>
-            <p style="margin:0;color:#1e293b;">
-                <strong>Project Overview:</strong> Sequence-based anomaly detection and cyber traffic forecasting on UNSW-NB15 using 20-step chronological windows (39 features) with LSTM and Basic RNN models, window inspection, <code>.npz</code> / <code>.csv</code> upload, and batch charts.
-            </p>
+        <div class="soft-header">
+            <h1>PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
+            <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-    if not st.session_state.project_b_opened:
-        if st.button("Launch Project B Workspace", type="primary"):
-            st.session_state.project_b_opened = True
-            st.rerun()
-        return
 
     try:
         lstm_model, default_X, default_y = load_assets()
