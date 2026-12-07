@@ -344,7 +344,7 @@ def show_dashboard():
         f"""
         <div class="soft-header">
             <h1>Projects Dashboard</h1>
-            <p>Signed in as <strong>{st.session_state.current_user}</strong> — Select a project to open</p>
+            <p>Signed in as <strong>{st.session_state.current_user}</strong> — Apna project select karein</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -399,27 +399,17 @@ def render_project_a():
 
     st.markdown(
         """
-        <div class="soft-header">
-            <h1>PROJECT A — ASL Sign Language Classifier</h1>
-            <p>Deep learning sign language classification app</p>
+        <div class="card-sky" style="margin-top:0.4rem;margin-bottom:1rem;">
+            <h3 style="margin:0 0 0.35rem 0;color:#143652;">PROJECT A — ASL Sign Language Classifier</h3>
+            <p style="margin:0;color:#1e293b;">
+                Ye application deep learning ke zariye American Sign Language (ASL) ke gestures ko pehchanti aur classify karti hai.
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown(
-        f"""
-        <div class="card-sky">
-            <h3>Live App Link</h3>
-            <p><a href="{PROJECT_A_URL}" target="_blank"><strong>Open ASL Sign Language Classifier in New Tab</strong></a></p>
-            <small>URL: {PROJECT_A_URL}</small>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.components.v1.iframe(PROJECT_A_URL, height=750, scrolling=True)
+    st.components.v1.iframe(PROJECT_A_URL, height=780, scrolling=True)
 
 
 def render_project_b():
@@ -429,9 +419,11 @@ def render_project_b():
 
     st.markdown(
         """
-        <div class="soft-header">
-            <h1>PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
-            <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
+        <div class="card-mint" style="margin-top:0.4rem;margin-bottom:1rem;">
+            <h3 style="margin:0 0 0.35rem 0;color:#134e4a;">PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h3>
+            <p style="margin:0;color:#1e293b;">
+                Ye module UNSW-NB15 dataset par 20-step chronological windows (39 features) ke sath LSTM aur Basic RNN models se cyber traffic aur anomalies detect karta hai.
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
