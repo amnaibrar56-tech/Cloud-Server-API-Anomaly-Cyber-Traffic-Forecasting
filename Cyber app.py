@@ -13,14 +13,14 @@ st.set_page_config(
 st.markdown("""
 <style>
     .stApp {
-        background-color: #f7fafc;
+        background-color: #eef4fa;
         color: #1e293b;
     }
     .soft-header {
         padding: 1.35rem 1.6rem;
         border-radius: 16px;
-        background: linear-gradient(120deg, #e9f2fb 0%, #e8f5ef 100%);
-        border: 1px solid #cfe2f3;
+        background: linear-gradient(120deg, #dceeff 0%, #e1f6ec 55%, #f3eaff 100%);
+        border: 1px solid #bcd8f5;
         margin-bottom: 1.2rem;
     }
     .soft-header h1 {
@@ -31,36 +31,64 @@ st.markdown("""
     }
     .soft-header p {
         margin: 0.4rem 0 0 0;
-        color: #2c5245;
+        color: #264d3e;
         font-size: 0.98rem;
     }
-    .info-card {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
+    .card-sky {
+        background-color: #e6f2ff;
+        border: 1px solid #c3defc;
         border-radius: 14px;
         padding: 1rem 1.15rem;
         box-shadow: 0 2px 8px rgba(37, 92, 138, 0.05);
     }
-    .accent-blue-box {
-        background-color: #eef5fc;
-        border: 1px solid #cde0f5;
-        border-left: 5px solid #3b82f6;
+    .card-mint {
+        background-color: #e5f7ee;
+        border: 1px solid #bce8d2;
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        box-shadow: 0 2px 8px rgba(25, 77, 57, 0.05);
+    }
+    .card-lavender {
+        background-color: #f1e9ff;
+        border: 1px solid #d8c6fc;
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        box-shadow: 0 2px 8px rgba(76, 29, 149, 0.05);
+    }
+    .metric-blue {
+        background-color: #dfeeff;
+        border: 1px solid #b9d7fc;
+        border-left: 5px solid #2563eb;
         border-radius: 12px;
         padding: 0.9rem 1.1rem;
         color: #1e3a5f;
-        margin-top: 0.6rem;
     }
-    .accent-sage-box {
-        background-color: #edf8f2;
-        border: 1px solid #c9ebd8;
-        border-left: 5px solid #2e8b67;
+    .metric-mint {
+        background-color: #dcf5e9;
+        border: 1px solid #b2e5cd;
+        border-left: 5px solid #0d9488;
         border-radius: 12px;
         padding: 0.9rem 1.1rem;
-        color: #194d39;
-        margin-top: 0.6rem;
+        color: #134e4a;
     }
-    .alert-soft {
-        background-color: #fff1f2;
+    .metric-peach {
+        background-color: #ffedd5;
+        border: 1px solid #fed7aa;
+        border-left: 5px solid #ea580c;
+        border-radius: 12px;
+        padding: 0.9rem 1.1rem;
+        color: #7c2d12;
+    }
+    .metric-lemon {
+        background-color: #fef9c3;
+        border: 1px solid #fef08a;
+        border-left: 5px solid #ca8a04;
+        border-radius: 12px;
+        padding: 0.9rem 1.1rem;
+        color: #713f12;
+    }
+    .alert-rose {
+        background-color: #ffe4e6;
         border: 1px solid #fecdd3;
         border-left: 5px solid #e11d48;
         border-radius: 12px;
@@ -68,14 +96,23 @@ st.markdown("""
         color: #881337;
         margin-top: 0.7rem;
     }
-    .safe-soft {
-        background-color: #ecfdf5;
+    .safe-mint {
+        background-color: #d1fae5;
         border: 1px solid #a7f3d0;
-        border-left: 5px solid #10b981;
+        border-left: 5px solid #059669;
         border-radius: 12px;
         padding: 0.95rem 1.15rem;
         color: #065f46;
         margin-top: 0.7rem;
+    }
+    .note-lavender {
+        background-color: #ede9fe;
+        border: 1px solid #ddd6fe;
+        border-left: 5px solid #7c3aed;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        color: #4c1d95;
+        margin-top: 0.6rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -126,25 +163,25 @@ except Exception as e:
     st.error(f"Error loading model or sample data: {e}")
     st.stop()
 
-# Top Summary Metrics with Two-Tone Light Accents
+# Top Summary Metrics with Pastel Light Colors
 m1, m2, m3, m4 = st.columns(4)
 with m1:
-    st.markdown('<div class="accent-blue-box"><strong>LSTM Test Accuracy</strong><h2 style="margin:0.2rem 0;color:#1d4ed8;">88.37%</h2><small>+2.37% vs Basic RNN</small></div>', unsafe_allow_html=True)
+    st.markdown('<div class="metric-blue"><strong>LSTM Test Accuracy</strong><h2 style="margin:0.2rem 0;color:#1d4ed8;">88.37%</h2><small>+2.37% vs Basic RNN</small></div>', unsafe_allow_html=True)
 with m2:
-    st.markdown('<div class="accent-sage-box"><strong>LSTM F1-Score</strong><h2 style="margin:0.2rem 0;color:#15803d;">0.9044</h2><small>Held-Out Test Set</small></div>', unsafe_allow_html=True)
+    st.markdown('<div class="metric-mint"><strong>LSTM F1-Score</strong><h2 style="margin:0.2rem 0;color:#0f766e;">0.9044</h2><small>Held-Out Test Set</small></div>', unsafe_allow_html=True)
 with m3:
-    st.markdown('<div class="accent-blue-box"><strong>LSTM ROC-AUC</strong><h2 style="margin:0.2rem 0;color:#1d4ed8;">0.9674</h2><small>Strong Class Separation</small></div>', unsafe_allow_html=True)
+    st.markdown('<div class="metric-peach"><strong>LSTM ROC-AUC</strong><h2 style="margin:0.2rem 0;color:#c2410c;">0.9674</h2><small>Strong Class Separation</small></div>', unsafe_allow_html=True)
 with m4:
-    st.markdown('<div class="accent-sage-box"><strong>Sequence Window</strong><h2 style="margin:0.2rem 0;color:#15803d;">20 × 39</h2><small>Chronological Split</small></div>', unsafe_allow_html=True)
+    st.markdown('<div class="metric-lemon"><strong>Sequence Window</strong><h2 style="margin:0.2rem 0;color:#a16207;">20 × 39</h2><small>Chronological Split</small></div>', unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-# Interactive Single Window Inspector & Comparison
+# Interactive Single Window Inspector & Model Comparison
 st.subheader("Interactive Window Inspector & Model Comparison")
 left_col, right_col = st.columns([1.1, 1.4])
 
 with left_col:
-    st.markdown('<div class="info-card">', unsafe_allow_html=True)
+    st.markdown('<div class="card-sky">', unsafe_allow_html=True)
     idx = st.slider(
         "Choose Test Window Index",
         min_value=0,
@@ -162,20 +199,20 @@ with left_col:
 
     if pred == 1:
         st.markdown(
-            f'<div class="alert-soft"><strong>Anomaly / Attack Detected</strong><br>'
+            f'<div class="alert-rose"><strong>Anomaly / Attack Detected</strong><br>'
             f'Predicted: <b>Attack (1)</b> | Actual: <b>{"Attack (1)" if actual == 1 else "Normal (0)"}</b></div>',
             unsafe_allow_html=True
         )
     else:
         st.markdown(
-            f'<div class="safe-soft"><strong>Normal Traffic Pattern</strong><br>'
+            f'<div class="safe-mint"><strong>Normal Traffic Pattern</strong><br>'
             f'Predicted: <b>Normal (0)</b> | Actual: <b>{"Attack (1)" if actual == 1 else "Normal (0)"}</b></div>',
             unsafe_allow_html=True
         )
     st.markdown('</div>', unsafe_allow_html=True)
 
 with right_col:
-    st.markdown('<div class="info-card">', unsafe_allow_html=True)
+    st.markdown('<div class="card-mint">', unsafe_allow_html=True)
     st.write("**Model Comparison (Held-Out Test Set)**")
     comp_df = pd.DataFrame({
         "Model": ["Basic RNN (SimpleRNN)", "LSTM"],
@@ -187,30 +224,3 @@ with right_col:
     })
     st.dataframe(comp_df, use_container_width=True, hide_index=True)
     st.markdown(
-        '<div class="accent-sage-box"><small><strong>Key Insight:</strong> LSTM captures 20-step sequential dependencies better than Basic RNN with higher accuracy, F1-score, and ROC-AUC.</small></div>',
-        unsafe_allow_html=True
-    )
-    st.markdown('</div>', unsafe_allow_html=True)
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-# Batch Overview + Chart
-st.subheader("Batch Predictions Overview (First 15 Windows)")
-probs_15 = lstm_model.predict(X_sample[:15], verbose=0).ravel()
-preds_15 = (probs_15 >= 0.5).astype(int)
-
-batch_df = pd.DataFrame({
-    "Window": [f"W-{i}" for i in range(15)],
-    "Attack_Prob": np.round(probs_15, 4),
-    "Actual": ["Attack (1)" if v == 1 else "Normal (0)" for v in y_sample[:15]],
-    "Predicted": ["Attack (1)" if p == 1 else "Normal (0)" for p in preds_15],
-    "Result": ["Correct" if a == p else "Mismatch" for a, p in zip(y_sample[:15], preds_15)]
-})
-
-st.markdown('<div class="info-card">', unsafe_allow_html=True)
-tab1, tab2 = st.tabs(["Predictions Table", "Attack Probability Chart"])
-with tab1:
-    st.dataframe(batch_df, use_container_width=True, hide_index=True)
-with tab2:
-    st.bar_chart(batch_df.set_index("Window")["Attack_Prob"], color="#3b82f6")
-st.markdown('</div>', unsafe_allow_html=True)
