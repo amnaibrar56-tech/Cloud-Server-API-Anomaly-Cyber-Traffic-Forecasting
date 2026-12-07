@@ -163,11 +163,63 @@ def load_assets():
     return model, data["X_sample"], data["y_sample"]
 
 
+def _build_windows_from_df(df, window_size=20, expected_features=39):
+    num_df = df.select_dtypes(include=[np.number]).dropna()
+    if num_df.shape[1] != expected_features:
+        raise ValueError(
+            f"Expected {expected_features} numeric columns, found {num_df.shape[1]}."
+        )
+    if len(num_df) < window_size:
+        raise ValueError(
+            f"Expected at least {window_size} rows, found {len(num_df)}."
+        )
+    arr = num_df.to_numpy(dtype=np.float32)
+    windows = np.stack([arr[i : i + window_size] for i in range(len(arr) - window_size + 1)])
+    labels = np.full(len(windows), -1, dtype=int)
+    return windows, labels
+
+
+def _parse_uploaded_file(uploaded_file, fallback_X, fallback_y):
+    name = uploaded_file.name.lower()
+    if name.endswith(".npz"):
+        npz = np.load(uploaded_file)
+        if "X_sample" not in npz:
+            raise ValueError("Uploaded .npz file must contain 'X_sample'.")
+        X_custom = npz["X_sample"].astype(np.float32)
+        if X_custom.ndim != 3 or X_custom.shape[1:] != (20, 39):
+            raise ValueError(f"Expected X_sample shape (N, 20, 39), got {X_custom.shape}.")
+        y_custom = npz["y_sample"].astype(int) if "y_sample" in npz else np.full(len(X_custom), -1, dtype=int)
+        return X_custom, y_custom, f"Uploaded File ({uploaded_file.name})"
+
+    if name.endswith(".csv"):
+        df = pd.read_csv(uploaded_file)
+        X_custom, y_custom = _build_windows_from_df(df)
+        return X_custom, y_custom, f"Uploaded File ({uploaded_file.name})"
+
+    return fallback_X, fallback_y, "Demo Samples (50 Windows)"
+
+
 try:
-    lstm_model, X_sample, y_sample = load_assets()
+    lstm_model, default_X, default_y = load_assets()
 except Exception as e:
     st.error(f"Error loading model or sample data: {e}")
     st.stop()
+
+uploaded_file = st.file_uploader("Upload Data (.npz or .csv)", type=["npz", "csv"])
+try:
+    if uploaded_file is not None:
+        X_sample, y_sample, data_source = _parse_uploaded_file(
+            uploaded_file, default_X, default_y
+        )
+    else:
+        X_sample, y_sample, data_source = default_X, default_y, "Demo Samples (50 Windows)"
+except Exception as e:
+    st.warning(f"Could not read uploaded file ({e}). Using demo samples.")
+    X_sample, y_sample, data_source = default_X, default_y, "Demo Samples (50 Windows)"
+
+st.caption(f"Current Source: **{data_source}** | Windows: **{len(X_sample)}**")
+
+st.markdown("<br>", unsafe_allow_html=True)
 
 m1, m2, m3, m4 = st.columns(4)
 with m1:
@@ -216,12 +268,12 @@ with left_col:
     prob = float(lstm_model.predict(window, verbose=0)[0][0])
     pred = 1 if prob >= 0.5 else 0
     actual = int(y_sample[idx])
+    actual_label = "Unknown" if actual == -1 else ("Attack (1)" if actual == 1 else "Normal (0)")
 
     st.write("**Attack Probability**")
     st.progress(min(max(prob, 0.0), 1.0))
     st.caption(f"Predicted probability of attack: **{prob * 100:.2f}%** (Threshold: 50%)")
 
-    actual_label = "Attack (1)" if actual == 1 else "Normal (0)"
     if pred == 1:
         st.markdown(
             f'<div class="alert-rose"><strong>Anomaly / Attack Detected</strong><br>'
@@ -258,16 +310,26 @@ with right_col:
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-st.subheader("Batch Predictions Overview (First 15 Windows)")
-probs_15 = lstm_model.predict(X_sample[:15], verbose=0).ravel()
+n_show = min(15, len(X_sample))
+st.subheader(f"Batch Predictions Overview (First {n_show} Windows)")
+probs_15 = lstm_model.predict(X_sample[:n_show], verbose=0).ravel()
 preds_15 = (probs_15 >= 0.5).astype(int)
 
+actual_list = [
+    "Unknown" if v == -1 else ("Attack (1)" if v == 1 else "Normal (0)")
+    for v in y_sample[:n_show]
+]
+result_list = [
+    "N/A" if a == -1 else ("Correct" if a == p else "Mismatch")
+    for a, p in zip(y_sample[:n_show], preds_15)
+]
+
 batch_df = pd.DataFrame({
-    "Window": [f"W-{i}" for i in range(15)],
+    "Window": [f"W-{i}" for i in range(n_show)],
     "Attack_Prob": np.round(probs_15, 4),
-    "Actual": ["Attack (1)" if v == 1 else "Normal (0)" for v in y_sample[:15]],
+    "Actual": actual_list,
     "Predicted": ["Attack (1)" if p == 1 else "Normal (0)" for p in preds_15],
-    "Result": ["Correct" if a == p else "Mismatch" for a, p in zip(y_sample[:15], preds_15)],
+    "Result": result_list,
 })
 
 st.markdown('<div class="card-lavender">', unsafe_allow_html=True)
