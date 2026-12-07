@@ -407,6 +407,8 @@ def render_project_a():
         unsafe_allow_html=True,
     )
 
+    st.link_button("Open ASL Classifier Website", PROJECT_A_URL, type="primary")
+    st.markdown("<br>", unsafe_allow_html=True)
     st.components.v1.iframe(PROJECT_A_URL, height=780, scrolling=True)
 
 
