@@ -5,7 +5,7 @@ import streamlit as st
 import tensorflow as tf
 
 st.set_page_config(
-    page_title="Cyber Traffic & API Anomaly Detector",
+    page_title="Deep Learning Projects Portal",
     page_icon="🛡️",
     layout="wide",
 )
@@ -120,15 +120,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown(
-    """
-    <div class="soft-header">
-        <h1>Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
-        <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+PROJECT_A_URL = "https://asl-sign-language-classifier-amna-hxatc4knuxzaybcsttkkcx.streamlit.app/"
+
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+if "current_user" not in st.session_state:
+    st.session_state.current_user = ""
+if "active_project" not in st.session_state:
+    st.session_state.active_project = None
+if "users" not in st.session_state:
+    st.session_state.users = {"amna@demo.com": "12345"}
 
 
 def _find_file(candidates):
@@ -164,7 +165,9 @@ def load_assets():
 
 
 def _fit_2d_to_features(arr_2d, target_features=39):
-    arr_2d = np.nan_to_num(np.asarray(arr_2d, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    arr_2d = np.nan_to_num(
+        np.asarray(arr_2d, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0
+    )
     if arr_2d.ndim == 1:
         arr_2d = arr_2d.reshape(-1, 1)
     rows, cols = arr_2d.shape
@@ -177,22 +180,28 @@ def _fit_2d_to_features(arr_2d, target_features=39):
 
 
 def _fit_windows_3d(arr_3d, window_size=20, target_features=39):
-    arr_3d = np.nan_to_num(np.asarray(arr_3d, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    arr_3d = np.nan_to_num(
+        np.asarray(arr_3d, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0
+    )
     if arr_3d.ndim == 2:
         fitted_2d = _fit_2d_to_features(arr_3d, target_features)
         if len(fitted_2d) < window_size:
-            pad_rows = np.zeros((window_size - len(fitted_2d), target_features), dtype=np.float32)
+            pad_rows = np.zeros(
+                (window_size - len(fitted_2d), target_features), dtype=np.float32
+            )
             fitted_2d = np.vstack([fitted_2d, pad_rows])
-        windows = np.stack([fitted_2d[i : i + window_size] for i in range(len(fitted_2d) - window_size + 1)])
-        return windows
+        return np.stack(
+            [fitted_2d[i : i + window_size] for i in range(len(fitted_2d) - window_size + 1)]
+        )
 
     if arr_3d.ndim == 1:
         fitted_2d = _fit_2d_to_features(arr_3d.reshape(-1, 1), target_features)
-        pad_rows = np.zeros((max(0, window_size - len(fitted_2d)), target_features), dtype=np.float32)
+        pad_rows = np.zeros(
+            (max(0, window_size - len(fitted_2d)), target_features), dtype=np.float32
+        )
         seq = np.vstack([fitted_2d, pad_rows])[:window_size]
         return np.expand_dims(seq, axis=0)
 
-    # 3D array: shape (N, T, F)
     n_samples, t_steps, f_cols = arr_3d.shape
     if n_samples == 0:
         return np.zeros((1, window_size, target_features), dtype=np.float32)
@@ -215,7 +224,6 @@ def _fit_windows_3d(arr_3d, window_size=20, target_features=39):
 def _build_windows_from_df(df, window_size=20, expected_features=39):
     num_df = df.select_dtypes(include=[np.number])
     if num_df.shape[1] == 0:
-        # Fallback: convert any columns to numeric where possible
         converted = df.apply(pd.to_numeric, errors="coerce")
         num_df = converted.dropna(axis=1, how="all")
 
@@ -263,144 +271,73 @@ def _parse_uploaded_file(uploaded_file, fallback_X, fallback_y):
     return fallback_X, fallback_y, "Demo Samples (50 Windows)"
 
 
-try:
-    lstm_model, default_X, default_y = load_assets()
-except Exception as e:
-    st.error(f"Error loading model or sample data: {e}")
-    st.stop()
-
-uploaded_file = st.file_uploader("Upload Data (.npz or .csv)", type=["npz", "csv"])
-try:
-    if uploaded_file is not None:
-        X_sample, y_sample, data_source = _parse_uploaded_file(
-            uploaded_file, default_X, default_y
-        )
-    else:
-        X_sample, y_sample, data_source = default_X, default_y, "Demo Samples (50 Windows)"
-except Exception as e:
-    st.warning(f"Could not read uploaded file ({e}). Using demo samples.")
-    X_sample, y_sample, data_source = default_X, default_y, "Demo Samples (50 Windows)"
-
-st.caption(f"Current Source: **{data_source}** | Windows: **{len(X_sample)}**")
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-m1, m2, m3, m4 = st.columns(4)
-with m1:
+def show_auth_screen():
     st.markdown(
-        '<div class="metric-blue"><strong>LSTM Test Accuracy</strong>'
-        '<h2 style="margin:0.2rem 0;color:#1d4ed8;">88.37%</h2>'
-        '<small>+2.37% vs Basic RNN</small></div>',
-        unsafe_allow_html=True,
-    )
-with m2:
-    st.markdown(
-        '<div class="metric-mint"><strong>LSTM F1-Score</strong>'
-        '<h2 style="margin:0.2rem 0;color:#0f766e;">0.9044</h2>'
-        '<small>Held-Out Test Set</small></div>',
-        unsafe_allow_html=True,
-    )
-with m3:
-    st.markdown(
-        '<div class="metric-peach"><strong>LSTM ROC-AUC</strong>'
-        '<h2 style="margin:0.2rem 0;color:#c2410c;">0.9674</h2>'
-        '<small>Strong Class Separation</small></div>',
-        unsafe_allow_html=True,
-    )
-with m4:
-    st.markdown(
-        '<div class="metric-lemon"><strong>Sequence Window</strong>'
-        '<h2 style="margin:0.2rem 0;color:#a16207;">20 × 39</h2>'
-        '<small>Chronological Split</small></div>',
+        """
+        <div class="soft-header">
+            <h1>Deep Learning Projects Portal — Sign Up / Login</h1>
+            <p>Sign in or create an account to access <strong>Project A</strong> and <strong>Project B</strong></p>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 
-st.markdown("<br>", unsafe_allow_html=True)
+    col_l, col_r = st.columns([1.2, 1])
+    with col_l:
+        st.markdown('<div class="card-sky">', unsafe_allow_html=True)
+        tab_login, tab_signup = st.tabs(["Login", "Sign Up"])
 
-st.subheader("Interactive Window Inspector & Model Comparison")
-left_col, right_col = st.columns([1.1, 1.4])
+        with tab_login:
+            email = st.text_input("Email", placeholder="amna@demo.com", key="login_email")
+            password = st.text_input("Password", type="password", placeholder="12345", key="login_pass")
+            if st.button("Login", type="primary"):
+                clean_email = email.strip().lower()
+                if clean_email in st.session_state.users and st.session_state.users[clean_email] == password:
+                    st.session_state.logged_in = True
+                    st.session_state.current_user = clean_email
+                    st.session_state.active_project = None
+                    st.rerun()
+                else:
+                    st.error("Invalid email or password.")
 
-with left_col:
-    st.markdown('<div class="card-sky">', unsafe_allow_html=True)
-    max_idx = max(0, len(X_sample) - 1)
-    idx = st.slider(
-        "Choose Test Window Index",
-        min_value=0,
-        max_value=max_idx,
-        value=0,
-    )
-    window = np.expand_dims(X_sample[idx], axis=0)
-    prob = float(lstm_model.predict(window, verbose=0)[0][0])
-    pred = 1 if prob >= 0.5 else 0
-    actual = int(y_sample[idx])
-    actual_label = "Unknown" if actual == -1 else ("Attack (1)" if actual == 1 else "Normal (0)")
+        with tab_signup:
+            new_email = st.text_input("New Email", key="signup_email")
+            new_pass = st.text_input("Create Password", type="password", key="signup_pass")
+            if st.button("Sign Up"):
+                clean_new = new_email.strip().lower()
+                if clean_new and new_pass:
+                    st.session_state.users[clean_new] = new_pass
+                    st.session_state.logged_in = True
+                    st.session_state.current_user = clean_new
+                    st.session_state.active_project = None
+                    st.rerun()
+                else:
+                    st.warning("Please enter both email and password.")
+        st.markdown("</div>", unsafe_allow_html=True)
 
-    st.write("**Attack Probability**")
-    st.progress(min(max(prob, 0.0), 1.0))
-    st.caption(f"Predicted probability of attack: **{prob * 100:.2f}%** (Threshold: 50%)")
-
-    if pred == 1:
+    with col_r:
         st.markdown(
-            f'<div class="alert-rose"><strong>Anomaly / Attack Detected</strong><br>'
-            f'Predicted: <b>Attack (1)</b> | Actual: <b>{actual_label}</b></div>',
+            """
+            <div class="card-mint">
+                <strong>Demo Credentials</strong><br><br>
+                Email: <code>amna@demo.com</code><br>
+                Password: <code>12345</code><br><br>
+                <small>Login ke baad <strong>Project A</strong> (ASL Sign Language Classifier) ya <strong>Project B</strong> (Cyber Traffic &amp; API Anomaly Forecasting) open karein.</small>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
-    else:
-        st.markdown(
-            f'<div class="safe-mint"><strong>Normal Traffic Pattern</strong><br>'
-            f'Predicted: <b>Normal (0)</b> | Actual: <b>{actual_label}</b></div>',
-            unsafe_allow_html=True,
-        )
-    st.markdown("</div>", unsafe_allow_html=True)
 
-with right_col:
-    st.markdown('<div class="card-mint">', unsafe_allow_html=True)
-    st.write("**Model Comparison (Held-Out Test Set)**")
-    comp_df = pd.DataFrame({
-        "Model": ["Basic RNN (SimpleRNN)", "LSTM"],
-        "Accuracy": ["~86.00%", "88.37%"],
-        "Precision": ["-", "0.9549"],
-        "Recall": ["-", "0.8590"],
-        "F1-Score": ["-", "0.9044"],
-        "ROC-AUC": ["-", "0.9674"],
-    })
-    st.dataframe(comp_df, use_container_width=True, hide_index=True)
+
+def show_dashboard():
     st.markdown(
-        '<div class="note-lavender"><small><strong>Key Insight:</strong> '
-        "LSTM captures 20-step sequential dependencies better than Basic RNN "
-        "with higher accuracy, F1-score, and ROC-AUC.</small></div>",
+        f"""
+        <div class="soft-header">
+            <h1>Projects Dashboard</h1>
+            <p>Signed in as <strong>{st.session_state.current_user}</strong> — Apna project select karein</p>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
-    st.markdown("</div>", unsafe_allow_html=True)
 
-st.markdown("<br>", unsafe_allow_html=True)
-
-n_show = min(15, len(X_sample))
-st.subheader(f"Batch Predictions Overview (First {n_show} Windows)")
-probs_15 = lstm_model.predict(X_sample[:n_show], verbose=0).ravel()
-preds_15 = (probs_15 >= 0.5).astype(int)
-
-actual_list = [
-    "Unknown" if v == -1 else ("Attack (1)" if v == 1 else "Normal (0)")
-    for v in y_sample[:n_show]
-]
-result_list = [
-    "N/A" if a == -1 else ("Correct" if a == p else "Mismatch")
-    for a, p in zip(y_sample[:n_show], preds_15)
-]
-
-batch_df = pd.DataFrame({
-    "Window": [f"W-{i}" for i in range(n_show)],
-    "Attack_Prob": np.round(probs_15, 4),
-    "Actual": actual_list,
-    "Predicted": ["Attack (1)" if p == 1 else "Normal (0)" for p in preds_15],
-    "Result": result_list,
-})
-
-st.markdown('<div class="card-lavender">', unsafe_allow_html=True)
-tab1, tab2 = st.tabs(["Predictions Table", "Attack Probability Chart"])
-with tab1:
-    st.dataframe(batch_df, use_container_width=True, hide_index=True)
-with tab2:
-    st.bar_chart(batch_df.set_index("Window")["Attack_Prob"], color="#7c3aed")
-st.markdown("</div>", unsafe_allow_html=True)
+    if st.button
