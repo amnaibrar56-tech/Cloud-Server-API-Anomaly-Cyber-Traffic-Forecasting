@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -53,10 +54,35 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+def _find_file(candidates):
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return None
+
+
 @st.cache_resource
 def load_assets():
-    model = tf.keras.models.load_model("saved_models/lstm_model.keras")
-    data = np.load("saved_models/demo_test_samples.npz")
+    model_path = _find_file([
+        "lstm_model.keras",
+        "saved_models/lstm_model.keras",
+    ])
+    if model_path is None:
+        raise FileNotFoundError(
+            "lstm_model.keras not found in repository root or saved_models/."
+        )
+
+    sample_path = _find_file([
+        "demo_test_samples.npz",
+        "saved_models/demo_test_samples.npz",
+    ])
+    if sample_path is None:
+        raise FileNotFoundError(
+            "demo_test_samples.npz not found in repository root or saved_models/."
+        )
+
+    model = tf.keras.models.load_model(model_path)
+    data = np.load(sample_path)
     return model, data["X_sample"], data["y_sample"]
 
 
