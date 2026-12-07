@@ -1,3 +1,4 @@
+import json
 import os
 import numpy as np
 import pandas as pd
@@ -121,6 +122,30 @@ st.markdown(
 )
 
 PROJECT_A_URL = "https://asl-sign-language-classifier-amna-hxatc4knuxzaybcsttkkcx.streamlit.app/"
+USERS_FILE = "users_data.json"
+
+
+def _load_users():
+    default_users = {"amna@demo.com": "12345"}
+    if not os.path.exists(USERS_FILE):
+        return default_users
+    try:
+        with open(USERS_FILE, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+            if isinstance(loaded, dict):
+                default_users.update(loaded)
+            return default_users
+    except Exception:
+        return default_users
+
+
+def _save_users(users_dict):
+    try:
+        with open(USERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(users_dict, f, indent=2)
+    except Exception:
+        pass
+
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -129,7 +154,7 @@ if "current_user" not in st.session_state:
 if "active_project" not in st.session_state:
     st.session_state.active_project = None
 if "users" not in st.session_state:
-    st.session_state.users = {"amna@demo.com": "12345"}
+    st.session_state.users = _load_users()
 
 
 def _find_file(candidates):
@@ -271,8 +296,10 @@ def show_auth_screen():
             email = st.text_input("Email", placeholder="amna@demo.com", key="login_email")
             password = st.text_input("Password", type="password", placeholder="12345", key="login_pass")
             if st.button("Login", type="primary"):
+                users_db = _load_users()
+                st.session_state.users = users_db
                 clean_email = email.strip().lower()
-                if clean_email in st.session_state.users and st.session_state.users[clean_email] == password:
+                if clean_email in users_db and users_db[clean_email] == password:
                     st.session_state.logged_in = True
                     st.session_state.current_user = clean_email
                     st.session_state.active_project = None
@@ -286,7 +313,10 @@ def show_auth_screen():
             if st.button("Sign Up"):
                 clean_new = new_email.strip().lower()
                 if clean_new and new_pass:
-                    st.session_state.users[clean_new] = new_pass
+                    users_db = _load_users()
+                    users_db[clean_new] = new_pass
+                    _save_users(users_db)
+                    st.session_state.users = users_db
                     st.session_state.logged_in = True
                     st.session_state.current_user = clean_new
                     st.session_state.active_project = None
@@ -302,7 +332,7 @@ def show_auth_screen():
                 <strong>Demo Credentials</strong><br><br>
                 Email: <code>amna@demo.com</code><br>
                 Password: <code>12345</code><br><br>
-                <small>After signing in, open <strong>Project A</strong> (ASL Sign Language Classifier) or <strong>Project B</strong> (Cyber Traffic &amp; API Anomaly Forecasting).</small>
+                <small>New accounts are saved in <code>users_data.json</code> so you can log out and sign back in.</small>
             </div>
             """,
             unsafe_allow_html=True,
