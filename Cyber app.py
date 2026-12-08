@@ -139,7 +139,7 @@ def _save_users(users_dict):
         with open(USERS_FILE, "w", encoding="utf-8") as f:
             json.dump(clean_map, f, indent=2)
         return True, clean_map
-    except Exception as e:
+    except Exception:
         return False, clean_map
 
 
@@ -360,4 +360,285 @@ def show_auth_screen():
                 <strong>Demo Credentials</strong><br><br>
                 Email: <code>amna@demo.com</code><br>
                 Password: <code>12345</code><br><br>
-                <small>Accounts are stored in <code>users_data.json</code>. On cloud reboots, commit
+                <small>Accounts are stored in <code>users_data.json</code>. On cloud reboots, commit <code>users_data.json</code> to GitHub if you want new sign-ups to survive full container resets.</small>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+
+def show_dashboard():
+    st.markdown(
+        f"""
+        <div class="soft-header">
+            <h1>Projects Dashboard</h1>
+            <p>Signed in as <strong>{st.session_state.current_user}</strong> — Select a project to open</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if st.button("Logout"):
+        st.session_state.logged_in = False
+        st.session_state.current_user = ""
+        st.session_state.active_project = None
+        st.session_state.project_b_opened = False
+        st.rerun()
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    c1, c2 = st.columns(2)
+
+    with c1:
+        st.markdown(
+            """
+            <div class="card-sky">
+                <h3>PROJECT A</h3>
+                <p><strong>ASL Sign Language Classifier</strong><br>
+                Deep learning sign language classification application.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown("<br>", unsafe_allow_html=True)
+        if st.button("Open PROJECT A", use_container_width=True, type="primary"):
+            st.session_state.active_project = "A"
+            st.rerun()
+
+    with c2:
+        st.markdown(
+            """
+            <div class="card-mint">
+                <h3>PROJECT B</h3>
+                <p><strong>Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</strong><br>
+                20-step chronological sequence modeling on UNSW-NB15 using LSTM &amp; Basic RNN.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown("<br>", unsafe_allow_html=True)
+        if st.button("Open PROJECT B", use_container_width=True, type="primary"):
+            st.session_state.active_project = "B"
+            st.session_state.project_b_opened = False
+            st.rerun()
+
+
+def render_project_a():
+    if st.button("← Back to Dashboard"):
+        st.session_state.active_project = None
+        st.rerun()
+
+    st.markdown(
+        """
+        <div class="soft-header">
+            <h1>PROJECT A — ASL Sign Language Classifier</h1>
+            <p>Deep learning sign language classification application</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.link_button("Open ASL Sign Language Classifier", PROJECT_A_URL, type="primary")
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div class="card-sky">
+            <h4 style="margin-top:0;color:#143652;">What This App Does &amp; What You Get</h4>
+            <p style="margin-bottom:0.5rem;">
+                Real-time American Sign Language (ASL) alphabet recognition powered by <strong>MobileNetV2</strong> transfer learning, <strong>TensorFlow</strong>, <strong>OpenCV</strong>, and <strong>Streamlit</strong>, with dynamic cloud weight downloading via <strong>gdown</strong>.
+            </p>
+            <ul style="margin-bottom:0;">
+                <li><strong>29 ASL Classes:</strong> Recognizes A–Z letters plus <code>space</code>, <code>del</code>, and <code>nothing</code>.</li>
+                <li><strong>Live Webcam &amp; Frame Processing:</strong> Captures and decodes RGB frames resized to <code>224×224</code> with normalized pixel values.</li>
+                <li><strong>Strict 90% Confidence Filter:</strong> Reduces false or unclear sign predictions during live inference.</li>
+                <li><strong>Interactive Web Interface:</strong> Live camera input and sidebar controls hosted on Streamlit Cloud.</li>
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_project_b():
+    if st.button("← Back to Dashboard"):
+        st.session_state.active_project = None
+        st.session_state.project_b_opened = False
+        st.rerun()
+
+    st.markdown(
+        """
+        <div class="soft-header">
+            <h1>PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
+            <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if not st.session_state.project_b_opened:
+        if st.button("Open Anomaly & Cyber Traffic Workspace", type="primary"):
+            st.session_state.project_b_opened = True
+            st.rerun()
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div class="card-mint">
+                <h4 style="margin-top:0;color:#134e4a;">What This App Does &amp; What You Get</h4>
+                <p style="margin-bottom:0.5rem;">
+                    Detects anomalous server/API traffic and forecasts cyber events over <strong>20-step chronological windows</strong> (<strong>39 features</strong>) on <strong>UNSW-NB15</strong> using <strong>LSTM</strong> and <strong>Basic RNN</strong>.
+                </p>
+                <ul style="margin-bottom:0;">
+                    <li><strong>Model Performance Metrics:</strong> View LSTM accuracy (<code>88.37%</code>), F1-score (<code>0.9044</code>), ROC-AUC (<code>0.9674</code>), and comparison against Basic RNN (<code>~86.00%</code>).</li>
+                    <li><strong>Interactive Window Inspector:</strong> Select any test window index to inspect attack probability, threshold alerts, and actual vs. predicted status.</li>
+                    <li><strong>Custom Data Upload:</strong> Upload <code>.npz</code> or <code>.csv</code> files with automatic <code>20 × 39</code> window and feature alignment.</li>
+                    <li><strong>Batch Predictions &amp; Charts:</strong> Inspect multi-window prediction tables and bar charts cleanly.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    try:
+        lstm_model, default_X, default_y = load_assets()
+    except Exception as e:
+        st.error(f"Error loading model or sample data: {e}")
+        st.stop()
+
+    uploaded_file = st.file_uploader("Upload Data (.npz or .csv)", type=["npz", "csv"])
+    try:
+        if uploaded_file is not None:
+            X_sample, y_sample, data_source = _parse_uploaded_file(uploaded_file, default_X, default_y)
+        else:
+            X_sample, y_sample, data_source = default_X, default_y, "Demo Samples (50 Windows)"
+    except Exception as e:
+        st.warning(f"Could not read uploaded file ({e}). Using demo samples.")
+        X_sample, y_sample, data_source = default_X, default_y, "Demo Samples (50 Windows)"
+
+    st.caption(f"Current Source: **{data_source}** | Windows: **{len(X_sample)}**")
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    m1, m2, m3, m4 = st.columns(4)
+    with m1:
+        st.markdown(
+            '<div class="metric-blue"><strong>LSTM Test Accuracy</strong>'
+            '<h2 style="margin:0.2rem 0;color:#1d4ed8;">88.37%</h2>'
+            '<small>+2.37% vs Basic RNN</small></div>',
+            unsafe_allow_html=True,
+        )
+    with m2:
+        st.markdown(
+            '<div class="metric-mint"><strong>LSTM F1-Score</strong>'
+            '<h2 style="margin:0.2rem 0;color:#0f766e;">0.9044</h2>'
+            '<small>Held-Out Test Set</small></div>',
+            unsafe_allow_html=True,
+        )
+    with m3:
+        st.markdown(
+            '<div class="metric-peach"><strong>LSTM ROC-AUC</strong>'
+            '<h2 style="margin:0.2rem 0;color:#c2410c;">0.9674</h2>'
+            '<small>Strong Class Separation</small></div>',
+            unsafe_allow_html=True,
+        )
+    with m4:
+        st.markdown(
+            '<div class="metric-lemon"><strong>Sequence Window</strong>'
+            '<h2 style="margin:0.2rem 0;color:#a16207;">20 × 39</h2>'
+            '<small>Chronological Split</small></div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.subheader("Interactive Window Inspector & Model Comparison")
+    left_col, right_col = st.columns([1.1, 1.4])
+
+    with left_col:
+        st.markdown('<div class="card-sky">', unsafe_allow_html=True)
+        max_idx = max(0, len(X_sample) - 1)
+        idx = st.slider("Choose Test Window Index", min_value=0, max_value=max_idx, value=0)
+        window = np.expand_dims(X_sample[idx], axis=0)
+        prob = float(lstm_model.predict(window, verbose=0)[0][0])
+        pred = 1 if prob >= 0.5 else 0
+        actual = int(y_sample[idx])
+        actual_label = "Unknown" if actual == -1 else ("Attack (1)" if actual == 1 else "Normal (0)")
+
+        st.write("**Attack Probability**")
+        st.progress(min(max(prob, 0.0), 1.0))
+        st.caption(f"Predicted probability of attack: **{prob * 100:.2f}%** (Threshold: 50%)")
+
+        if pred == 1:
+            st.markdown(
+                f'<div class="alert-rose"><strong>Anomaly / Attack Detected</strong><br>'
+                f'Predicted: <b>Attack (1)</b> | Actual: <b>{actual_label}</b></div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f'<div class="safe-mint"><strong>Normal Traffic Pattern</strong><br>'
+                f'Predicted: <b>Normal (0)</b> | Actual: <b>{actual_label}</b></div>',
+                unsafe_allow_html=True,
+            )
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with right_col:
+        st.markdown('<div class="card-mint">', unsafe_allow_html=True)
+        st.write("**Model Comparison (Held-Out Test Set)**")
+        comp_df = pd.DataFrame({
+            "Model": ["Basic RNN (SimpleRNN)", "LSTM"],
+            "Accuracy": ["~86.00%", "88.37%"],
+            "Precision": ["-", "0.9549"],
+            "Recall": ["-", "0.8590"],
+            "F1-Score": ["-", "0.9044"],
+            "ROC-AUC": ["-", "0.9674"],
+        })
+        st.dataframe(comp_df, use_container_width=True, hide_index=True)
+        st.markdown(
+            '<div class="note-lavender"><small><strong>Key Insight:</strong> '
+            "LSTM captures 20-step sequential dependencies better than Basic RNN "
+            "with higher accuracy, F1-score, and ROC-AUC.</small></div>",
+            unsafe_allow_html=True,
+        )
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    n_show = min(15, len(X_sample))
+    st.subheader(f"Batch Predictions Overview (First {n_show} Windows)")
+    probs_15 = lstm_model.predict(X_sample[:n_show], verbose=0).ravel()
+    preds_15 = (probs_15 >= 0.5).astype(int)
+
+    actual_list = [
+        "Unknown" if v == -1 else ("Attack (1)" if v == 1 else "Normal (0)")
+        for v in y_sample[:n_show]
+    ]
+    result_list = [
+        "N/A" if a == -1 else ("Correct" if a == p else "Mismatch")
+        for a, p in zip(y_sample[:n_show], preds_15)
+    ]
+
+    batch_df = pd.DataFrame({
+        "Window": [f"W-{i}" for i in range(n_show)],
+        "Attack_Prob": np.round(probs_15, 4),
+        "Actual": actual_list,
+        "Predicted": ["Attack (1)" if p == 1 else "Normal (0)" for p in preds_15],
+        "Result": result_list,
+    })
+
+    st.markdown('<div class="card-lavender">', unsafe_allow_html=True)
+    tab1, tab2 = st.tabs(["Predictions Table", "Attack Probability Chart"])
+    with tab1:
+        st.dataframe(batch_df, use_container_width=True, hide_index=True)
+    with tab2:
+        chart_data = batch_df.set_index("Window")[["Attack_Prob"]]
+        chart_data.index.name = None
+        st.bar_chart(chart_data, color="#7c3aed")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
+if not st.session_state.logged_in:
+    show_auth_screen()
+elif st.session_state.active_project == "A":
+    render_project_a()
+elif st.session_state.active_project == "B":
+    render_project_b()
+else:
+    show_dashboard()
