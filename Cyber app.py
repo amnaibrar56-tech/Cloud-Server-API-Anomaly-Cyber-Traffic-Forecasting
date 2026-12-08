@@ -397,7 +397,17 @@ def render_project_a():
         st.session_state.active_project = None
         st.rerun()
 
-    st.components.v1.iframe(PROJECT_A_URL, height=920, scrolling=True)
+    st.markdown(
+        """
+        <div class="soft-header">
+            <h1>PROJECT A — ASL Sign Language Classifier</h1>
+            <p>Deep learning sign language classification application</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.link_button("Open ASL Sign Language Classifier", PROJECT_A_URL, type="primary")
 
 
 def render_project_b():
