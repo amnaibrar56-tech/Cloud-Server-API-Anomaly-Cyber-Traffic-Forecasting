@@ -408,6 +408,24 @@ def render_project_a():
     )
 
     st.link_button("Open ASL Sign Language Classifier", PROJECT_A_URL, type="primary")
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div class="card-sky">
+            <h4 style="margin-top:0;color:#143652;">What This App Does &amp; What You Get</h4>
+            <p style="margin-bottom:0.5rem;">
+                Real-time American Sign Language (ASL) alphabet recognition powered by <strong>MobileNetV2</strong> transfer learning, <strong>TensorFlow</strong>, <strong>OpenCV</strong>, and <strong>Streamlit</strong>, with dynamic cloud weight downloading via <strong>gdown</strong>.
+            </p>
+            <ul style="margin-bottom:0;">
+                <li><strong>29 ASL Classes:</strong> Recognizes A–Z letters plus <code>space</code>, <code>del</code>, and <code>nothing</code>.</li>
+                <li><strong>Live Webcam &amp; Frame Processing:</strong> Captures and decodes RGB frames resized to <code>224×224</code> with normalized pixel values.</li>
+                <li><strong>Strict 90% Confidence Filter:</strong> Reduces false or unclear sign predictions during live inference.</li>
+                <li><strong>Interactive Web Interface:</strong> Live camera input and sidebar controls hosted on Streamlit Cloud.</li>
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_project_b():
