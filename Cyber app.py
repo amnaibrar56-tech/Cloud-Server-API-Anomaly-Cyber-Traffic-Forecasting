@@ -153,6 +153,8 @@ if "current_user" not in st.session_state:
     st.session_state.current_user = ""
 if "active_project" not in st.session_state:
     st.session_state.active_project = None
+if "project_b_opened" not in st.session_state:
+    st.session_state.project_b_opened = False
 if "users" not in st.session_state:
     st.session_state.users = _load_users()
 
@@ -303,6 +305,7 @@ def show_auth_screen():
                     st.session_state.logged_in = True
                     st.session_state.current_user = clean_email
                     st.session_state.active_project = None
+                    st.session_state.project_b_opened = False
                     st.rerun()
                 else:
                     st.error("Invalid email or password.")
@@ -320,6 +323,7 @@ def show_auth_screen():
                     st.session_state.logged_in = True
                     st.session_state.current_user = clean_new
                     st.session_state.active_project = None
+                    st.session_state.project_b_opened = False
                     st.rerun()
                 else:
                     st.warning("Please enter both email and password.")
@@ -354,6 +358,7 @@ def show_dashboard():
         st.session_state.logged_in = False
         st.session_state.current_user = ""
         st.session_state.active_project = None
+        st.session_state.project_b_opened = False
         st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -389,6 +394,7 @@ def show_dashboard():
         st.markdown("<br>", unsafe_allow_html=True)
         if st.button("Open PROJECT B", use_container_width=True, type="primary"):
             st.session_state.active_project = "B"
+            st.session_state.project_b_opened = False
             st.rerun()
 
 
@@ -431,6 +437,7 @@ def render_project_a():
 def render_project_b():
     if st.button("← Back to Dashboard"):
         st.session_state.active_project = None
+        st.session_state.project_b_opened = False
         st.rerun()
 
     st.markdown(
@@ -442,6 +449,43 @@ def render_project_b():
         """,
         unsafe_allow_html=True,
     )
+
+    if not st.session_state.project_b_opened:
+        st.markdown(
+            """
+            <div class="card-mint" style="margin-bottom:1rem;">
+                <h4 style="margin-top:0;color:#134e4a;">Project Overview</h4>
+                <p style="margin-bottom:0;">
+                    Sequence-based cloud server and API anomaly detection and cyber traffic forecasting on the <strong>UNSW-NB15</strong> dataset using chronological windows and recurrent neural networks.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        if st.button("Open Anomaly & Cyber Traffic Workspace", type="primary"):
+            st.session_state.project_b_opened = True
+            st.rerun()
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown(
+            """
+            <div class="card-mint">
+                <h4 style="margin-top:0;color:#134e4a;">What This App Does &amp; What You Get</h4>
+                <p style="margin-bottom:0.5rem;">
+                    Detects anomalous server/API traffic and forecasts cyber events over <strong>20-step chronological windows</strong> (<strong>39 features</strong>) on <strong>UNSW-NB15</strong> using <strong>LSTM</strong> and <strong>Basic RNN</strong>.
+                </p>
+                <ul style="margin-bottom:0;">
+                    <li><strong>Model Performance Metrics:</strong> View LSTM accuracy (<code>88.37%</code>), F1-score (<code>0.9044</code>), ROC-AUC (<code>0.9674</code>), and comparison against Basic RNN (<code>~86.00%</code>).</li>
+                    <li><strong>Interactive Window Inspector:</strong> Select any test window index to inspect attack probability, threshold alerts, and actual vs. predicted status.</li>
+                    <li><strong>Custom Data Upload:</strong> Upload <code>.npz</code> or <code>.csv</code> files with automatic <code>20 × 39</code> window and feature alignment.</li>
+                    <li><strong>Batch Predictions &amp; Charts:</strong> Inspect multi-window prediction tables and bar charts cleanly.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
 
     try:
         lstm_model, default_X, default_y = load_assets()
