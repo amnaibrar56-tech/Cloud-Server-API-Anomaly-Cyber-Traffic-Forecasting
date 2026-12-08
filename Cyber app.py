@@ -451,18 +451,6 @@ def render_project_b():
     )
 
     if not st.session_state.project_b_opened:
-        st.markdown(
-            """
-            <div class="card-mint" style="margin-bottom:1rem;">
-                <h4 style="margin-top:0;color:#134e4a;">Project Overview</h4>
-                <p style="margin-bottom:0;">
-                    Sequence-based cloud server and API anomaly detection and cyber traffic forecasting on the <strong>UNSW-NB15</strong> dataset using chronological windows and recurrent neural networks.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
         if st.button("Open Anomaly & Cyber Traffic Workspace", type="primary"):
             st.session_state.project_b_opened = True
             st.rerun()
