@@ -55,6 +55,22 @@ st.markdown(
             color: #1e3a8a;
             font-size: 0.98rem;
         }
+        .nav-bar-shell {
+            background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 1.15rem;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+        }
+        .nav-bar-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #475569;
+            margin-bottom: 0.65rem;
+        }
         div[data-testid="stFileUploader"] section {
             background-color: #ffe4e6 !important;
             border: 1.5px dashed #fb7185 !important;
@@ -620,6 +636,10 @@ def _apply_workspace_navbar_colors():
 
 
 def render_project_b_workspace_navbar():
+    st.markdown(
+        '<div class="nav-bar-shell"><div class="nav-bar-title">Navigation Bar — Click to open Dashboard or Resources</div>',
+        unsafe_allow_html=True,
+    )
     col_back, col_gh, col_sl, col_rp, col_yt = st.columns([1.2, 1.2, 1.2, 1.2, 1.2])
 
     with col_back:
@@ -640,6 +660,7 @@ def render_project_b_workspace_navbar():
     with col_yt:
         st.link_button("YouTube", YOUTUBE_URL, use_container_width=True)
 
+    st.markdown("</div>", unsafe_allow_html=True)
     _apply_workspace_navbar_colors()
 
 
