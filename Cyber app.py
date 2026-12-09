@@ -172,6 +172,7 @@ REPORT_URL = (
     "https://docs.google.com/document/d/1EgwD2Un9YHWEJDCXg4NjmU4mpZ5wDLvO/"
     "edit?usp=sharing&ouid=103764053973789051235&rtpof=true&sd=true"
 )
+YOUTUBE_URL = "https://youtu.be/4EfNxqeD-tI?si=UOynD-NkTGngYBx7"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 USERS_FILE = os.path.join(BASE_DIR, "users_data.json")
 DEFAULT_USERS = {"amna@demo.com": "12345"}
@@ -576,6 +577,16 @@ def _apply_workspace_navbar_colors():
                     border: 1.5px solid #4ade80 !important;
                     border-radius: 10px !important;
                 }
+                .pb-yt-link, .pb-yt-link * {
+                    background: #fecdd3 !important;
+                    background-color: #fecdd3 !important;
+                    color: #881337 !important;
+                    font-weight: 700 !important;
+                }
+                .pb-yt-link {
+                    border: 1.5px solid #f43f5e !important;
+                    border-radius: 10px !important;
+                }
             `;
 
             function paintNavItems() {
@@ -592,6 +603,8 @@ def _apply_workspace_navbar_colors():
                         a.classList.add("pb-sl-link");
                     } else if (href.includes("document")) {
                         a.classList.add("pb-rp-link");
+                    } else if (href.includes("youtu.be") || href.includes("youtube.com")) {
+                        a.classList.add("pb-yt-link");
                     }
                 });
             }
@@ -607,7 +620,7 @@ def _apply_workspace_navbar_colors():
 
 
 def render_project_b_workspace_navbar():
-    col_back, col_gh, col_sl, col_rp = st.columns([1.3, 1.3, 1.3, 1.3])
+    col_back, col_gh, col_sl, col_rp, col_yt = st.columns([1.2, 1.2, 1.2, 1.2, 1.2])
 
     with col_back:
         if st.button("← Dashboard", use_container_width=True, key="pb_ws_dash"):
@@ -623,6 +636,9 @@ def render_project_b_workspace_navbar():
 
     with col_rp:
         st.link_button("Report", REPORT_URL, use_container_width=True)
+
+    with col_yt:
+        st.link_button("YouTube", YOUTUBE_URL, use_container_width=True)
 
     _apply_workspace_navbar_colors()
 
