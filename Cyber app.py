@@ -255,15 +255,19 @@ USERS_FILE = os.path.join(BASE_DIR, "users_data.json")
 DEFAULT_USERS = {"amna@demo.com": "12345"}
 
 
-def _save_users(users_dict):
-    clean_map = {}
+def _normalize_users(users_dict):
+    clean_map = dict(DEFAULT_USERS)
     if isinstance(users_dict, dict):
         for k, v in users_dict.items():
             email_key = str(k).strip().lower()
             pass_val = str(v).strip()
             if email_key and pass_val:
                 clean_map[email_key] = pass_val
-    clean_map.update(DEFAULT_USERS)
+    return clean_map
+
+
+def _save_users(users_dict):
+    clean_map = _normalize_users(users_dict)
     try:
         with open(USERS_FILE, "w", encoding="utf-8") as f:
             json.dump(clean_map, f, indent=2)
@@ -274,21 +278,25 @@ def _save_users(users_dict):
 
 def _load_users():
     merged = dict(DEFAULT_USERS)
-    if not os.path.exists(USERS_FILE):
+    if os.path.exists(USERS_FILE):
+        try:
+            with open(USERS_FILE, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+                merged = _normalize_users(loaded)
+        except Exception:
+            merged = dict(DEFAULT_USERS)
+    else:
         _save_users(merged)
-        return merged
-    try:
-        with open(USERS_FILE, "r", encoding="utf-8") as f:
-            loaded = json.load(f)
-            if isinstance(loaded, dict):
-                for k, v in loaded.items():
-                    email_key = str(k).strip().lower()
-                    pass_val = str(v).strip()
-                    if email_key and pass_val:
-                        merged[email_key] = pass_val
-        return merged
-    except Exception:
-        return merged
+    return merged
+
+
+def _get_active_users():
+    disk_users = _load_users()
+    session_users = st.session_state.get("users")
+    if isinstance(session_users, dict):
+        disk_users.update(_normalize_users(session_users))
+    st.session_state["users"] = disk_users
+    return disk_users
 
 
 def _init_state():
@@ -452,10 +460,7 @@ def show_auth_screen():
                 password = st.text_input("Password", type="password", placeholder="12345")
                 submitted = st.form_submit_button("Login", type="primary")
                 if submitted:
-                    users_db = _load_users()
-                    if isinstance(st.session_state.get("users"), dict):
-                        users_db.update(st.session_state["users"])
-                    st.session_state.users = users_db
+                    users_db = _get_active_users()
                     clean_email = email.strip().lower()
                     clean_pass = password.strip()
                     if clean_email in users_db and users_db[clean_email] == clean_pass:
@@ -476,11 +481,10 @@ def show_auth_screen():
                     clean_new = new_email.strip().lower()
                     clean_new_pass = new_pass.strip()
                     if clean_new and clean_new_pass:
-                        users_db = _load_users()
-                        if isinstance(st.session_state.get("users"), dict):
-                            users_db.update(st.session_state["users"])
+                        users_db = _get_active_users()
                         users_db[clean_new] = clean_new_pass
                         saved_ok, final_users = _save_users(users_db)
+                        final_users[clean_new] = clean_new_pass
                         st.session_state.users = final_users
                         if not saved_ok:
                             st.caption("Account active in this session.")
@@ -499,7 +503,7 @@ def show_auth_screen():
                 <strong>Demo Credentials</strong><br><br>
                 Email: <code>amna@demo.com</code><br>
                 Password: <code>12345</code><br><br>
-                <small>Accounts are stored in <code>users_data.json</code>. On cloud reboots, commit <code>users_data.json</code> to GitHub if you want new sign-ups to survive full container resets.</small>
+                <small>New sign-ups work immediately in this session and also update <code>users_data.json</code>. On full Streamlit Cloud container reboots, uncommitted local files may reset unless committed to GitHub.</small>
             </div>
             """,
             unsafe_allow_html=True,
