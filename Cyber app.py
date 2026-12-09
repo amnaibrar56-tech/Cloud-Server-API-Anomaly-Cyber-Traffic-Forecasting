@@ -36,6 +36,14 @@ st.markdown(
             color: #264d3e;
             font-size: 0.98rem;
         }
+        .nav-bar-box {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
         .card-sky {
             background-color: #e6f2ff;
             border: 1px solid #c3defc;
@@ -122,6 +130,7 @@ st.markdown(
 )
 
 PROJECT_A_URL = "https://asl-sign-language-classifier-amna-hxatc4knuxzaybcsttkkcx.streamlit.app/"
+GITHUB_REPO_URL = "https://github.com/amnaibrar56-tech/Cloud-Server-API-Anomaly-Cyber-Traffic-Forecasting"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 USERS_FILE = os.path.join(BASE_DIR, "users_data.json")
 DEFAULT_USERS = {"amna@demo.com": "12345"}
@@ -296,6 +305,53 @@ def _parse_uploaded_file(uploaded_file, fallback_X, fallback_y):
     return fallback_X, fallback_y, "Demo Samples (50 Windows)"
 
 
+def render_navbar():
+    st.markdown('<div class="nav-bar-box">', unsafe_allow_html=True)
+    c_home, c_pa, c_pb, c_gh, c_auth = st.columns([1.3, 1.3, 1.5, 1.8, 1.2])
+
+    with c_home:
+        if st.button("Dashboard", use_container_width=True, key="nav_dashboard"):
+            if st.session_state.logged_in:
+                st.session_state.active_project = None
+                st.session_state.project_b_opened = False
+                st.rerun()
+            else:
+                st.info("Please log in first to open the Dashboard.")
+
+    with c_pa:
+        if st.button("Project A (ASL)", use_container_width=True, key="nav_proj_a"):
+            if st.session_state.logged_in:
+                st.session_state.active_project = "A"
+                st.rerun()
+            else:
+                st.info("Please log in first to access Project A.")
+
+    with c_pb:
+        if st.button("Project B (Cyber)", use_container_width=True, key="nav_proj_b"):
+            if st.session_state.logged_in:
+                st.session_state.active_project = "B"
+                st.session_state.project_b_opened = False
+                st.rerun()
+            else:
+                st.info("Please log in first to access Project B.")
+
+    with c_gh:
+        st.link_button("GitHub Repository", GITHUB_REPO_URL, use_container_width=True)
+
+    with c_auth:
+        if st.session_state.logged_in:
+            if st.button("Logout", use_container_width=True, key="nav_logout"):
+                st.session_state.logged_in = False
+                st.session_state.current_user = ""
+                st.session_state.active_project = None
+                st.session_state.project_b_opened = False
+                st.rerun()
+        else:
+            st.caption("Guest Mode")
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
 def show_auth_screen():
     st.markdown(
         """
@@ -378,14 +434,6 @@ def show_dashboard():
         unsafe_allow_html=True,
     )
 
-    if st.button("Logout"):
-        st.session_state.logged_in = False
-        st.session_state.current_user = ""
-        st.session_state.active_project = None
-        st.session_state.project_b_opened = False
-        st.rerun()
-
-    st.markdown("<br>", unsafe_allow_html=True)
     c1, c2 = st.columns(2)
 
     with c1:
@@ -475,9 +523,13 @@ def render_project_b():
     )
 
     if not st.session_state.project_b_opened:
-        if st.button("Open Anomaly & Cyber Traffic Workspace", type="primary"):
-            st.session_state.project_b_opened = True
-            st.rerun()
+        b_col1, b_col2 = st.columns([1.4, 1.2])
+        with b_col1:
+            if st.button("Open Anomaly & Cyber Traffic Workspace", type="primary"):
+                st.session_state.project_b_opened = True
+                st.rerun()
+        with b_col2:
+            st.link_button("View Source Code on GitHub", GITHUB_REPO_URL)
 
         st.markdown("<br>", unsafe_allow_html=True)
         st.markdown(
@@ -633,6 +685,8 @@ def render_project_b():
         st.bar_chart(chart_data, color="#7c3aed")
     st.markdown("</div>", unsafe_allow_html=True)
 
+
+render_navbar()
 
 if not st.session_state.logged_in:
     show_auth_screen()
