@@ -3,6 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Deep Learning Projects Portal",
@@ -54,108 +55,6 @@ st.markdown(
             color: #1e3a8a;
             font-size: 0.98rem;
         }
-        .pb-navbar {
-            background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%);
-            border: 1px solid #cbd5e1;
-            border-radius: 14px;
-            padding: 0.7rem 1rem;
-            margin-bottom: 1.1rem;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-        }
-
-        /* 1. Dashboard button box -> Soft Sky Blue */
-        .pb-navbar button,
-        .pb-navbar button div,
-        .pb-navbar button p,
-        .pb-navbar button span {
-            background-color: #bae6fd !important;
-            color: #0c4a6e !important;
-            font-weight: 700 !important;
-        }
-        .pb-navbar button {
-            background: #bae6fd !important;
-            background-color: #bae6fd !important;
-            border: 1.5px solid #38bdf8 !important;
-            border-radius: 10px !important;
-        }
-        .pb-navbar button:hover,
-        .pb-navbar button:hover div,
-        .pb-navbar button:hover p,
-        .pb-navbar button:hover span {
-            background-color: #7dd3fc !important;
-            color: #082f49 !important;
-        }
-
-        /* 2. GitHub link box -> Soft Lavender */
-        .pb-navbar a[href*="github.com"],
-        .pb-navbar a[href*="github.com"] div,
-        .pb-navbar a[href*="github.com"] p,
-        .pb-navbar a[href*="github.com"] span {
-            background-color: #e9d5ff !important;
-            color: #4c1d95 !important;
-            font-weight: 700 !important;
-        }
-        .pb-navbar a[href*="github.com"] {
-            background: #e9d5ff !important;
-            background-color: #e9d5ff !important;
-            border: 1.5px solid #a855f7 !important;
-            border-radius: 10px !important;
-        }
-        .pb-navbar a[href*="github.com"]:hover,
-        .pb-navbar a[href*="github.com"]:hover div,
-        .pb-navbar a[href*="github.com"]:hover p,
-        .pb-navbar a[href*="github.com"]:hover span {
-            background-color: #d8b4fe !important;
-            color: #3b0764 !important;
-        }
-
-        /* 3. Slides link box -> Soft Peach */
-        .pb-navbar a[href*="presentation"],
-        .pb-navbar a[href*="presentation"] div,
-        .pb-navbar a[href*="presentation"] p,
-        .pb-navbar a[href*="presentation"] span {
-            background-color: #fed7aa !important;
-            color: #7c2d12 !important;
-            font-weight: 700 !important;
-        }
-        .pb-navbar a[href*="presentation"] {
-            background: #fed7aa !important;
-            background-color: #fed7aa !important;
-            border: 1.5px solid #fb923c !important;
-            border-radius: 10px !important;
-        }
-        .pb-navbar a[href*="presentation"]:hover,
-        .pb-navbar a[href*="presentation"]:hover div,
-        .pb-navbar a[href*="presentation"]:hover p,
-        .pb-navbar a[href*="presentation"]:hover span {
-            background-color: #fdba74 !important;
-            color: #431407 !important;
-        }
-
-        /* 4. Report link box -> Soft Mint Green */
-        .pb-navbar a[href*="document"],
-        .pb-navbar a[href*="document"] div,
-        .pb-navbar a[href*="document"] p,
-        .pb-navbar a[href*="document"] span {
-            background-color: #bbf7d0 !important;
-            color: #14532d !important;
-            font-weight: 700 !important;
-        }
-        .pb-navbar a[href*="document"] {
-            background: #bbf7d0 !important;
-            background-color: #bbf7d0 !important;
-            border: 1.5px solid #4ade80 !important;
-            border-radius: 10px !important;
-        }
-        .pb-navbar a[href*="document"]:hover,
-        .pb-navbar a[href*="document"]:hover div,
-        .pb-navbar a[href*="document"]:hover p,
-        .pb-navbar a[href*="document"]:hover span {
-            background-color: #86efac !important;
-            color: #052e16 !important;
-        }
-
-        /* 5. File Uploader / Dialogue Box -> Soft Rose */
         div[data-testid="stFileUploader"] section {
             background-color: #ffe4e6 !important;
             border: 1.5px dashed #fb7185 !important;
@@ -620,8 +519,94 @@ def render_project_a():
     )
 
 
+def _apply_workspace_navbar_colors():
+    components.html(
+        """
+        <script>
+        (function() {
+            const doc = window.parent.document;
+            if (!doc) return;
+
+            const styleId = "pb-pastel-navbar-styles";
+            let styleEl = doc.getElementById(styleId);
+            if (!styleEl) {
+                styleEl = doc.createElement("style");
+                styleEl.id = styleId;
+                doc.head.appendChild(styleEl);
+            }
+
+            styleEl.textContent = `
+                .pb-dash-btn, .pb-dash-btn * {
+                    background: #bae6fd !important;
+                    background-color: #bae6fd !important;
+                    color: #0c4a6e !important;
+                    font-weight: 700 !important;
+                }
+                .pb-dash-btn {
+                    border: 1.5px solid #38bdf8 !important;
+                    border-radius: 10px !important;
+                }
+                .pb-gh-link, .pb-gh-link * {
+                    background: #e9d5ff !important;
+                    background-color: #e9d5ff !important;
+                    color: #4c1d95 !important;
+                    font-weight: 700 !important;
+                }
+                .pb-gh-link {
+                    border: 1.5px solid #a855f7 !important;
+                    border-radius: 10px !important;
+                }
+                .pb-sl-link, .pb-sl-link * {
+                    background: #fed7aa !important;
+                    background-color: #fed7aa !important;
+                    color: #7c2d12 !important;
+                    font-weight: 700 !important;
+                }
+                .pb-sl-link {
+                    border: 1.5px solid #fb923c !important;
+                    border-radius: 10px !important;
+                }
+                .pb-rp-link, .pb-rp-link * {
+                    background: #bbf7d0 !important;
+                    background-color: #bbf7d0 !important;
+                    color: #14532d !important;
+                    font-weight: 700 !important;
+                }
+                .pb-rp-link {
+                    border: 1.5px solid #4ade80 !important;
+                    border-radius: 10px !important;
+                }
+            `;
+
+            function paintNavItems() {
+                doc.querySelectorAll("button").forEach(btn => {
+                    if ((btn.innerText || "").includes("Dashboard")) {
+                        btn.classList.add("pb-dash-btn");
+                    }
+                });
+                doc.querySelectorAll("a[href]").forEach(a => {
+                    const href = a.getAttribute("href") || "";
+                    if (href.includes("github.com")) {
+                        a.classList.add("pb-gh-link");
+                    } else if (href.includes("presentation")) {
+                        a.classList.add("pb-sl-link");
+                    } else if (href.includes("document")) {
+                        a.classList.add("pb-rp-link");
+                    }
+                });
+            }
+
+            paintNavItems();
+            setTimeout(paintNavItems, 150);
+            setTimeout(paintNavItems, 500);
+        })();
+        </script>
+        """,
+        height=0,
+    )
+
+
 def render_project_b_workspace_navbar():
-    st.markdown('<div class="pb-navbar">', unsafe_allow_html=True)
     col_back, col_gh, col_sl, col_rp = st.columns([1.3, 1.3, 1.3, 1.3])
 
     with col_back:
@@ -639,7 +624,7 @@ def render_project_b_workspace_navbar():
     with col_rp:
         st.link_button("Report", REPORT_URL, use_container_width=True)
 
-    st.markdown("</div>", unsafe_allow_html=True)
+    _apply_workspace_navbar_colors()
 
 
 def render_project_b():
