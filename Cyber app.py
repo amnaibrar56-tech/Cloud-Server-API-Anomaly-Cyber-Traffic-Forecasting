@@ -58,75 +58,89 @@ st.markdown(
             background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%);
             border: 1px solid #cbd5e1;
             border-radius: 14px;
-            padding: 0.65rem 1rem;
+            padding: 0.7rem 1rem;
             margin-bottom: 1.1rem;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
-        .pb-navbar div[data-testid="stButton"] > button {
-            background-color: #e0f2fe !important;
-            color: #075985 !important;
-            border: 1px solid #7dd3fc !important;
-            border-radius: 10px !important;
-            font-weight: 600 !important;
-            transition: all 0.15s ease;
-        }
-        .pb-navbar div[data-testid="stButton"] > button:hover {
+        .pb-navbar [data-testid="stButton"] button,
+        .pb-navbar [data-testid="stButton"] button p {
             background-color: #bae6fd !important;
-            border-color: #38bdf8 !important;
             color: #0c4a6e !important;
-        }
-        .pb-navbar a[href*="github.com"] {
-            background-color: #f3e8ff !important;
-            color: #5b21b6 !important;
-            border: 1px solid #d8b4fe !important;
             border-radius: 10px !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
         }
-        .pb-navbar a[href*="github.com"]:hover {
+        .pb-navbar [data-testid="stButton"] button {
+            border: 1.5px solid #38bdf8 !important;
+        }
+        .pb-navbar [data-testid="stButton"] button:hover,
+        .pb-navbar [data-testid="stButton"] button:hover p {
+            background-color: #7dd3fc !important;
+            color: #082f49 !important;
+        }
+        .pb-navbar [data-testid="stLinkButton"] a[href*="github.com"],
+        .pb-navbar [data-testid="stLinkButton"] a[href*="github.com"] p {
             background-color: #e9d5ff !important;
-            border-color: #c084fc !important;
             color: #4c1d95 !important;
-        }
-        .pb-navbar a[href*="presentation"] {
-            background-color: #ffedd5 !important;
-            color: #9a3412 !important;
-            border: 1px solid #fed7aa !important;
             border-radius: 10px !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
         }
-        .pb-navbar a[href*="presentation"]:hover {
+        .pb-navbar [data-testid="stLinkButton"] a[href*="github.com"] {
+            border: 1.5px solid #a855f7 !important;
+        }
+        .pb-navbar [data-testid="stLinkButton"] a[href*="github.com"]:hover,
+        .pb-navbar [data-testid="stLinkButton"] a[href*="github.com"]:hover p {
+            background-color: #d8b4fe !important;
+            color: #3b0764 !important;
+        }
+        .pb-navbar [data-testid="stLinkButton"] a[href*="presentation"],
+        .pb-navbar [data-testid="stLinkButton"] a[href*="presentation"] p {
             background-color: #fed7aa !important;
-            border-color: #fdba74 !important;
             color: #7c2d12 !important;
-        }
-        .pb-navbar a[href*="document"] {
-            background-color: #dcfce7 !important;
-            color: #166534 !important;
-            border: 1px solid #86efac !important;
             border-radius: 10px !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
         }
-        .pb-navbar a[href*="document"]:hover {
+        .pb-navbar [data-testid="stLinkButton"] a[href*="presentation"] {
+            border: 1.5px solid #fb923c !important;
+        }
+        .pb-navbar [data-testid="stLinkButton"] a[href*="presentation"]:hover,
+        .pb-navbar [data-testid="stLinkButton"] a[href*="presentation"]:hover p {
+            background-color: #fdba74 !important;
+            color: #431407 !important;
+        }
+        .pb-navbar [data-testid="stLinkButton"] a[href*="document"],
+        .pb-navbar [data-testid="stLinkButton"] a[href*="document"] p {
             background-color: #bbf7d0 !important;
-            border-color: #4ade80 !important;
             color: #14532d !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+        }
+        .pb-navbar [data-testid="stLinkButton"] a[href*="document"] {
+            border: 1.5px solid #4ade80 !important;
+        }
+        .pb-navbar [data-testid="stLinkButton"] a[href*="document"]:hover,
+        .pb-navbar [data-testid="stLinkButton"] a[href*="document"]:hover p {
+            background-color: #86efac !important;
+            color: #052e16 !important;
         }
         div[data-testid="stFileUploader"] section {
-            background-color: #fff1f2 !important;
-            border: 1.5px dashed #fda4af !important;
+            background-color: #ffe4e6 !important;
+            border: 1.5px dashed #fb7185 !important;
             border-radius: 14px !important;
             color: #881337 !important;
         }
         div[data-testid="stFileUploader"] section:hover {
-            background-color: #ffe4e6 !important;
-            border-color: #fb7185 !important;
+            background-color: #fecdd3 !important;
+            border-color: #f43f5e !important;
         }
-        div[data-testid="stFileUploader"] button {
+        div[data-testid="stFileUploader"] button,
+        div[data-testid="stFileUploader"] button p {
             background-color: #ffffff !important;
             color: #9f1239 !important;
-            border: 1px solid #fecdd3 !important;
             border-radius: 8px !important;
             font-weight: 600 !important;
+        }
+        div[data-testid="stFileUploader"] button {
+            border: 1px solid #fda4af !important;
         }
         .card-sky {
             background-color: #e6f2ff;
