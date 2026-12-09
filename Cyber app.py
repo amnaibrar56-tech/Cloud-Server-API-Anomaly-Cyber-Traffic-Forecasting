@@ -481,24 +481,19 @@ def render_project_a():
     )
 
 
-def render_project_b_navbar():
+def render_project_b_workspace_navbar():
     st.markdown('<div class="pb-navbar">', unsafe_allow_html=True)
-    col_back, col_ov, col_ws, col_gh, col_sl = st.columns([1.2, 1.2, 1.4, 1.3, 1.3])
+    col_back, col_ov, col_gh, col_sl = st.columns([1.3, 1.3, 1.4, 1.4])
 
     with col_back:
-        if st.button("← Dashboard", use_container_width=True, key="pb_nav_dash"):
+        if st.button("← Dashboard", use_container_width=True, key="pb_ws_dash"):
             st.session_state.active_project = None
             st.session_state.project_b_opened = False
             st.rerun()
 
     with col_ov:
-        if st.button("Overview", use_container_width=True, key="pb_nav_overview"):
+        if st.button("← Overview", use_container_width=True, key="pb_ws_overview"):
             st.session_state.project_b_opened = False
-            st.rerun()
-
-    with col_ws:
-        if st.button("Workspace", use_container_width=True, key="pb_nav_workspace"):
-            st.session_state.project_b_opened = True
             st.rerun()
 
     with col_gh:
@@ -511,28 +506,25 @@ def render_project_b_navbar():
 
 
 def render_project_b():
-    render_project_b_navbar()
-
-    st.markdown(
-        """
-        <div class="soft-header">
-            <h1>PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
-            <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     if not st.session_state.project_b_opened:
-        b_col1, b_col2, b_col3 = st.columns([1.5, 1.1, 1.1])
-        with b_col1:
-            if st.button("Open Anomaly & Cyber Traffic Workspace", type="primary"):
-                st.session_state.project_b_opened = True
-                st.rerun()
-        with b_col2:
-            st.link_button("GitHub Repo", GITHUB_REPO_URL)
-        with b_col3:
-            st.link_button("Presentation Slides", SLIDES_URL)
+        if st.button("← Back to Dashboard"):
+            st.session_state.active_project = None
+            st.session_state.project_b_opened = False
+            st.rerun()
+
+        st.markdown(
+            """
+            <div class="soft-header">
+                <h1>PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
+                <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        if st.button("Open Anomaly & Cyber Traffic Workspace", type="primary"):
+            st.session_state.project_b_opened = True
+            st.rerun()
 
         st.markdown("<br>", unsafe_allow_html=True)
         st.markdown(
@@ -553,6 +545,18 @@ def render_project_b():
             unsafe_allow_html=True,
         )
         return
+
+    render_project_b_workspace_navbar()
+
+    st.markdown(
+        """
+        <div class="soft-header">
+            <h1>PROJECT B — Cloud Server / API Anomaly &amp; Cyber Traffic Forecasting</h1>
+            <p>20-step chronological sequence modeling on UNSW-NB15 using <strong>Basic RNN</strong> and <strong>LSTM</strong></p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     try:
         lstm_model, default_X, default_y = load_assets()
