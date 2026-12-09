@@ -190,6 +190,7 @@ REPORT_URL = (
 )
 YOUTUBE_URL = "https://youtu.be/4EfNxqeD-tI?si=UOynD-NkTGngYBx7"
 LINKEDIN_URL = "https://lnkd.in/p/d5QufwMC"
+DATASET_URL = "https://www.kaggle.com/datasets/mrwellsdavid/unsw-nb15"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 USERS_FILE = os.path.join(BASE_DIR, "users_data.json")
 DEFAULT_USERS = {"amna@demo.com": "12345"}
@@ -614,6 +615,16 @@ def _apply_workspace_navbar_colors():
                     border: 1.5px solid #6366f1 !important;
                     border-radius: 10px !important;
                 }
+                .pb-ds-link, .pb-ds-link * {
+                    background: #fef08a !important;
+                    background-color: #fef08a !important;
+                    color: #713f12 !important;
+                    font-weight: 700 !important;
+                }
+                .pb-ds-link {
+                    border: 1.5px solid #eab308 !important;
+                    border-radius: 10px !important;
+                }
             `;
 
             function paintNavItems() {
@@ -634,6 +645,8 @@ def _apply_workspace_navbar_colors():
                         a.classList.add("pb-yt-link");
                     } else if (href.includes("lnkd.in") || href.includes("linkedin.com")) {
                         a.classList.add("pb-li-link");
+                    } else if (href.includes("kaggle.com")) {
+                        a.classList.add("pb-ds-link");
                     }
                 });
             }
@@ -653,7 +666,7 @@ def render_project_b_workspace_navbar():
         '<div class="nav-bar-shell"><div class="nav-bar-title">Navigation Bar — Click to open Dashboard or Resources</div>',
         unsafe_allow_html=True,
     )
-    col_back, col_gh, col_sl, col_rp, col_yt, col_li = st.columns([1.15, 1, 1, 1, 1, 1])
+    col_back, col_gh, col_sl, col_rp, col_yt, col_li, col_ds = st.columns([1.2, 1, 1, 1, 1, 1, 1])
 
     with col_back:
         if st.button("← Dashboard", use_container_width=True, key="pb_ws_dash"):
@@ -675,6 +688,9 @@ def render_project_b_workspace_navbar():
 
     with col_li:
         st.link_button("LinkedIn", LINKEDIN_URL, use_container_width=True)
+
+    with col_ds:
+        st.link_button("Dataset", DATASET_URL, use_container_width=True)
 
     st.markdown("</div>", unsafe_allow_html=True)
     _apply_workspace_navbar_colors()
