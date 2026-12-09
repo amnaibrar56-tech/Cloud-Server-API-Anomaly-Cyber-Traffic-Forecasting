@@ -35,28 +35,98 @@ st.markdown(
             color: #264d3e;
             font-size: 0.98rem;
         }
+        .dashboard-box {
+            padding: 1.35rem 1.6rem;
+            border-radius: 16px;
+            background: linear-gradient(120deg, #e0f2fe 0%, #eef2ff 100%);
+            border: 1px solid #bae6fd;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 2px 8px rgba(14, 116, 144, 0.06);
+        }
+        .dashboard-box h1 {
+            margin: 0;
+            font-size: 1.7rem;
+            color: #0c4a6e;
+            font-weight: 700;
+        }
+        .dashboard-box p {
+            margin: 0.4rem 0 0 0;
+            color: #1e3a8a;
+            font-size: 0.98rem;
+        }
         .pb-navbar {
-            background: linear-gradient(90deg, #f0f7ff 0%, #f1fbf6 55%, #f7f2ff 100%);
-            border: 1px solid #cfe0f5;
+            background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px solid #cbd5e1;
             border-radius: 14px;
             padding: 0.65rem 1rem;
             margin-bottom: 1.1rem;
-            box-shadow: 0 2px 8px rgba(37, 92, 138, 0.06);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
-        .pb-navbar div[data-testid="stButton"] > button,
-        .pb-navbar div[data-testid="stLinkButton"] > a {
-            background-color: #ffffff !important;
-            color: #1e3a5f !important;
-            border: 1px solid #c7dcf5 !important;
+        .pb-navbar div[data-testid="stButton"] > button {
+            background-color: #e0f2fe !important;
+            color: #075985 !important;
+            border: 1px solid #7dd3fc !important;
             border-radius: 10px !important;
             font-weight: 600 !important;
             transition: all 0.15s ease;
         }
-        .pb-navbar div[data-testid="stButton"] > button:hover,
-        .pb-navbar div[data-testid="stLinkButton"] > a:hover {
-            background-color: #e6f2ff !important;
-            border-color: #93c5fd !important;
-            color: #0f294a !important;
+        .pb-navbar div[data-testid="stButton"] > button:hover {
+            background-color: #bae6fd !important;
+            border-color: #38bdf8 !important;
+            color: #0c4a6e !important;
+        }
+        .pb-navbar a[href*="github.com"] {
+            background-color: #f3e8ff !important;
+            color: #5b21b6 !important;
+            border: 1px solid #d8b4fe !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+        .pb-navbar a[href*="github.com"]:hover {
+            background-color: #e9d5ff !important;
+            border-color: #c084fc !important;
+            color: #4c1d95 !important;
+        }
+        .pb-navbar a[href*="presentation"] {
+            background-color: #ffedd5 !important;
+            color: #9a3412 !important;
+            border: 1px solid #fed7aa !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+        .pb-navbar a[href*="presentation"]:hover {
+            background-color: #fed7aa !important;
+            border-color: #fdba74 !important;
+            color: #7c2d12 !important;
+        }
+        .pb-navbar a[href*="document"] {
+            background-color: #dcfce7 !important;
+            color: #166534 !important;
+            border: 1px solid #86efac !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+        .pb-navbar a[href*="document"]:hover {
+            background-color: #bbf7d0 !important;
+            border-color: #4ade80 !important;
+            color: #14532d !important;
+        }
+        div[data-testid="stFileUploader"] section {
+            background-color: #fff1f2 !important;
+            border: 1.5px dashed #fda4af !important;
+            border-radius: 14px !important;
+            color: #881337 !important;
+        }
+        div[data-testid="stFileUploader"] section:hover {
+            background-color: #ffe4e6 !important;
+            border-color: #fb7185 !important;
+        }
+        div[data-testid="stFileUploader"] button {
+            background-color: #ffffff !important;
+            color: #9f1239 !important;
+            border: 1px solid #fecdd3 !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
         }
         .card-sky {
             background-color: #e6f2ff;
@@ -412,7 +482,7 @@ def show_auth_screen():
 def show_dashboard():
     st.markdown(
         f"""
-        <div class="soft-header">
+        <div class="dashboard-box">
             <h1>Projects Dashboard</h1>
             <p>Signed in as <strong>{st.session_state.current_user}</strong> — Select a project to open</p>
         </div>
