@@ -555,6 +555,21 @@ def _apply_workspace_navbar_colors():
             }
 
             styleEl.textContent = `
+                .pb-nav-item {
+                    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease !important;
+                    cursor: pointer !important;
+                }
+                .pb-nav-item:hover {
+                    transform: translateY(-1px) !important;
+                    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12) !important;
+                    filter: brightness(0.97) !important;
+                }
+                .pb-nav-item:active,
+                .pb-nav-item.is-clicking {
+                    transform: translateY(2px) scale(0.98) !important;
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18) inset !important;
+                    filter: brightness(0.92) !important;
+                }
                 .pb-dash-btn, .pb-dash-btn * {
                     background: #bae6fd !important;
                     background-color: #bae6fd !important;
@@ -625,28 +640,79 @@ def _apply_workspace_navbar_colors():
                     border: 1.5px solid #eab308 !important;
                     border-radius: 10px !important;
                 }
+                .pb-gh-link.is-clicking {
+                    outline: 3px solid #7e22ce !important;
+                }
+                #pb-click-feedback {
+                    display: none;
+                    margin-top: 0.55rem;
+                    padding: 0.35rem 0.7rem;
+                    border-radius: 8px;
+                    font-size: 0.82rem;
+                    font-weight: 700;
+                    background: #f3e8ff;
+                    color: #4c1d95;
+                    border: 1px solid #c084fc;
+                }
             `;
+
+            function showClickFeedback(label) {
+                let badge = doc.getElementById("pb-click-feedback");
+                if (!badge) {
+                    const shell = doc.querySelector(".nav-bar-shell");
+                    if (!shell) return;
+                    badge = doc.createElement("div");
+                    badge.id = "pb-click-feedback";
+                    shell.appendChild(badge);
+                }
+                badge.textContent = "Opening " + label + "...";
+                badge.style.display = "inline-block";
+                clearTimeout(window.__pbFeedbackTimer);
+                window.__pbFeedbackTimer = setTimeout(() => {
+                    badge.style.display = "none";
+                }, 1800);
+            }
+
+            function bindPressEffect(el, label) {
+                if (!el || el.dataset.pbBound === "1") return;
+                el.dataset.pbBound = "1";
+                el.classList.add("pb-nav-item");
+                const trigger = () => {
+                    el.classList.add("is-clicking");
+                    showClickFeedback(label);
+                    setTimeout(() => el.classList.remove("is-clicking"), 260);
+                };
+                el.addEventListener("pointerdown", trigger);
+                el.addEventListener("click", trigger);
+            }
 
             function paintNavItems() {
                 doc.querySelectorAll("button").forEach(btn => {
                     if ((btn.innerText || "").includes("Dashboard")) {
                         btn.classList.add("pb-dash-btn");
+                        bindPressEffect(btn, "Dashboard");
                     }
                 });
                 doc.querySelectorAll("a[href]").forEach(a => {
                     const href = a.getAttribute("href") || "";
                     if (href.includes("github.com")) {
                         a.classList.add("pb-gh-link");
+                        bindPressEffect(a, "GitHub");
                     } else if (href.includes("presentation")) {
                         a.classList.add("pb-sl-link");
+                        bindPressEffect(a, "Slides");
                     } else if (href.includes("document")) {
                         a.classList.add("pb-rp-link");
+                        bindPressEffect(a, "Report");
                     } else if (href.includes("youtu.be") || href.includes("youtube.com")) {
                         a.classList.add("pb-yt-link");
+                        bindPressEffect(a, "YouTube");
                     } else if (href.includes("lnkd.in") || href.includes("linkedin.com")) {
                         a.classList.add("pb-li-link");
+                        bindPressEffect(a, "LinkedIn");
                     } else if (href.includes("kaggle.com")) {
                         a.classList.add("pb-ds-link");
+                        bindPressEffect(a, "Dataset");
                     }
                 });
             }
