@@ -36,12 +36,27 @@ st.markdown(
             font-size: 0.98rem;
         }
         .pb-navbar {
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
+            background: linear-gradient(90deg, #f0f7ff 0%, #f1fbf6 55%, #f7f2ff 100%);
+            border: 1px solid #cfe0f5;
             border-radius: 14px;
-            padding: 0.6rem 1rem;
+            padding: 0.65rem 1rem;
             margin-bottom: 1.1rem;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 2px 8px rgba(37, 92, 138, 0.06);
+        }
+        .pb-navbar div[data-testid="stButton"] > button,
+        .pb-navbar div[data-testid="stLinkButton"] > a {
+            background-color: #ffffff !important;
+            color: #1e3a5f !important;
+            border: 1px solid #c7dcf5 !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+            transition: all 0.15s ease;
+        }
+        .pb-navbar div[data-testid="stButton"] > button:hover,
+        .pb-navbar div[data-testid="stLinkButton"] > a:hover {
+            background-color: #e6f2ff !important;
+            border-color: #93c5fd !important;
+            color: #0f294a !important;
         }
         .card-sky {
             background-color: #e6f2ff;
@@ -132,6 +147,10 @@ PROJECT_A_URL = "https://asl-sign-language-classifier-amna-hxatc4knuxzaybcsttkkc
 GITHUB_REPO_URL = "https://github.com/amnaibrar56-tech/Cloud-Server-API-Anomaly-Cyber-Traffic-Forecasting"
 SLIDES_URL = (
     "https://docs.google.com/presentation/d/1XeulspeuageKvMEvl2RBPILtcX9lGK_r/"
+    "edit?usp=sharing&ouid=103764053973789051235&rtpof=true&sd=true"
+)
+REPORT_URL = (
+    "https://docs.google.com/document/d/1EgwD2Un9YHWEJDCXg4NjmU4mpZ5wDLvO/"
     "edit?usp=sharing&ouid=103764053973789051235&rtpof=true&sd=true"
 )
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -483,16 +502,11 @@ def render_project_a():
 
 def render_project_b_workspace_navbar():
     st.markdown('<div class="pb-navbar">', unsafe_allow_html=True)
-    col_back, col_ov, col_gh, col_sl = st.columns([1.3, 1.3, 1.4, 1.4])
+    col_back, col_gh, col_sl, col_rp = st.columns([1.3, 1.3, 1.3, 1.3])
 
     with col_back:
         if st.button("← Dashboard", use_container_width=True, key="pb_ws_dash"):
             st.session_state.active_project = None
-            st.session_state.project_b_opened = False
-            st.rerun()
-
-    with col_ov:
-        if st.button("← Overview", use_container_width=True, key="pb_ws_overview"):
             st.session_state.project_b_opened = False
             st.rerun()
 
@@ -501,6 +515,9 @@ def render_project_b_workspace_navbar():
 
     with col_sl:
         st.link_button("Slides", SLIDES_URL, use_container_width=True)
+
+    with col_rp:
+        st.link_button("Report", REPORT_URL, use_container_width=True)
 
     st.markdown("</div>", unsafe_allow_html=True)
 
