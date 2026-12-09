@@ -141,11 +141,12 @@ DEFAULT_USERS = {"amna@demo.com": "12345"}
 
 def _save_users(users_dict):
     clean_map = {}
-    for k, v in users_dict.items():
-        email_key = str(k).strip().lower()
-        pass_val = str(v).strip()
-        if email_key and pass_val:
-            clean_map[email_key] = pass_val
+    if isinstance(users_dict, dict):
+        for k, v in users_dict.items():
+            email_key = str(k).strip().lower()
+            pass_val = str(v).strip()
+            if email_key and pass_val:
+                clean_map[email_key] = pass_val
     clean_map.update(DEFAULT_USERS)
     try:
         with open(USERS_FILE, "w", encoding="utf-8") as f:
@@ -174,13 +175,256 @@ def _load_users():
         return merged
 
 
-if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
-if "current_user" not in st.session_state:
-    st.session_state.current_user = ""
-if "active_project" not in st.session_state:
-    st.session_state.active_project = None
-if "project_b_opened" not in st.session_state:
-    st.session_state.project_b_opened = False
-if "users" not in st.session_state:
-    st.session_state
+def _init_state():
+    defaults = {
+        "logged_in": False,
+        "current_user": "",
+        "active_project": None,
+        "project_b_opened": False,
+        "users": _load_users(),
+    }
+    for key, val in defaults.items():
+        if key not in st.session_state:
+            st.session_state[key] = val
+
+
+_init_state()
+
+
+def _find_file(candidates):
+    for p in candidates:
+        full_p = os.path.join(BASE_DIR, p)
+        if os.path.exists(full_p):
+            return full_p
+        if os.path.exists(p):
+            return p
+    return None
+
+
+@st.cache_resource
+def load_assets():
+    import tensorflow as tf
+
+    model_path = _find_file(["lstm_model.keras", "saved_models/lstm_model.keras"])
+    if model_path is None:
+        raise FileNotFoundError("Missing lstm_model.keras file.")
+
+    sample_path = _find_file(["demo_test_samples.npz", "saved_models/demo_test_samples.npz"])
+    if sample_path is None:
+        raise FileNotFoundError("Missing demo_test_samples.npz file.")
+
+    model = tf.keras.models.load_model(model_path, compile=False)
+    data = np.load(sample_path)
+    return model, data["X_sample"], data["y_sample"]
+
+
+def _fit_2d_to_features(arr_2d, target_features=39):
+    arr_2d = np.nan_to_num(np.asarray(arr_2d, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    if arr_2d.ndim == 1:
+        arr_2d = arr_2d.reshape(-1, 1)
+    rows, cols = arr_2d.shape
+    if cols == target_features:
+        return arr_2d
+    if cols < target_features:
+        pad = np.zeros((rows, target_features - cols), dtype=np.float32)
+        return np.hstack([arr_2d, pad])
+    return arr_2d[:, :target_features]
+
+
+def _fit_windows_3d(arr_3d, window_size=20, target_features=39):
+    arr_3d = np.nan_to_num(np.asarray(arr_3d, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+    if arr_3d.ndim == 2:
+        fitted_2d = _fit_2d_to_features(arr_3d, target_features)
+        if len(fitted_2d) < window_size:
+            pad_rows = np.zeros((window_size - len(fitted_2d), target_features), dtype=np.float32)
+            fitted_2d = np.vstack([fitted_2d, pad_rows])
+        return np.stack([fitted_2d[i : i + window_size] for i in range(len(fitted_2d) - window_size + 1)])
+
+    if arr_3d.ndim == 1:
+        fitted_2d = _fit_2d_to_features(arr_3d.reshape(-1, 1), target_features)
+        pad_rows = np.zeros((max(0, window_size - len(fitted_2d)), target_features), dtype=np.float32)
+        seq = np.vstack([fitted_2d, pad_rows])[:window_size]
+        return np.expand_dims(seq, axis=0)
+
+    n_samples, t_steps, f_cols = arr_3d.shape
+    if n_samples == 0:
+        return np.zeros((1, window_size, target_features), dtype=np.float32)
+
+    if f_cols < target_features:
+        pad_f = np.zeros((n_samples, t_steps, target_features - f_cols), dtype=np.float32)
+        arr_3d = np.concatenate([arr_3d, pad_f], axis=2)
+    elif f_cols > target_features:
+        arr_3d = arr_3d[:, :, :target_features]
+
+    if t_steps < window_size:
+        pad_t = np.zeros((n_samples, window_size - t_steps, target_features), dtype=np.float32)
+        arr_3d = np.concatenate([arr_3d, pad_t], axis=1)
+    elif t_steps > window_size:
+        arr_3d = arr_3d[:, :window_size, :]
+
+    return arr_3d.astype(np.float32)
+
+
+def _build_windows_from_df(df, window_size=20, expected_features=39):
+    num_df = df.select_dtypes(include=[np.number])
+    if num_df.shape[1] == 0:
+        converted = df.apply(pd.to_numeric, errors="coerce")
+        num_df = converted.dropna(axis=1, how="all")
+
+    if num_df.shape[1] == 0:
+        arr = np.zeros((window_size, expected_features), dtype=np.float32)
+    else:
+        arr = _fit_2d_to_features(num_df.to_numpy(dtype=np.float32), expected_features)
+
+    if len(arr) == 0:
+        arr = np.zeros((window_size, expected_features), dtype=np.float32)
+    elif len(arr) < window_size:
+        pad_rows = np.zeros((window_size - len(arr), expected_features), dtype=np.float32)
+        arr = np.vstack([arr, pad_rows])
+
+    windows = np.stack([arr[i : i + window_size] for i in range(len(arr) - window_size + 1)])
+    labels = np.full(len(windows), -1, dtype=int)
+    return windows, labels
+
+
+def _parse_uploaded_file(uploaded_file, fallback_X, fallback_y):
+    name = uploaded_file.name.lower()
+    if name.endswith(".npz"):
+        npz = np.load(uploaded_file)
+        keys = list(npz.keys())
+        if not keys:
+            return fallback_X, fallback_y, f"Uploaded File ({uploaded_file.name})"
+        target_key = "X_sample" if "X_sample" in npz else keys[0]
+        X_custom = _fit_windows_3d(npz[target_key], window_size=20, target_features=39)
+        if "y_sample" in npz:
+            raw_y = np.asarray(npz["y_sample"]).ravel()
+            if len(raw_y) >= len(X_custom):
+                y_custom = raw_y[: len(X_custom)].astype(int)
+            else:
+                pad_y = np.full(len(X_custom) - len(raw_y), -1, dtype=int)
+                y_custom = np.concatenate([raw_y.astype(int), pad_y])
+        else:
+            y_custom = np.full(len(X_custom), -1, dtype=int)
+        return X_custom, y_custom, f"Uploaded File ({uploaded_file.name})"
+
+    if name.endswith(".csv"):
+        df = pd.read_csv(uploaded_file)
+        X_custom, y_custom = _build_windows_from_df(df, window_size=20, expected_features=39)
+        return X_custom, y_custom, f"Uploaded File ({uploaded_file.name})"
+
+    return fallback_X, fallback_y, "Demo Samples (50 Windows)"
+
+
+def show_auth_screen():
+    st.markdown(
+        """
+        <div class="soft-header">
+            <h1>Deep Learning Projects Portal — Sign Up / Login</h1>
+            <p>Sign in or create an account to access <strong>Project A</strong> and <strong>Project B</strong></p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    col_l, col_r = st.columns([1.2, 1])
+    with col_l:
+        tab_login, tab_signup = st.tabs(["Login", "Sign Up"])
+
+        with tab_login:
+            with st.form("login_form"):
+                email = st.text_input("Email", placeholder="amna@demo.com")
+                password = st.text_input("Password", type="password", placeholder="12345")
+                submitted = st.form_submit_button("Login", type="primary")
+                if submitted:
+                    users_db = _load_users()
+                    if isinstance(st.session_state.get("users"), dict):
+                        users_db.update(st.session_state["users"])
+                    st.session_state.users = users_db
+                    clean_email = email.strip().lower()
+                    clean_pass = password.strip()
+                    if clean_email in users_db and users_db[clean_email] == clean_pass:
+                        st.session_state.logged_in = True
+                        st.session_state.current_user = clean_email
+                        st.session_state.active_project = None
+                        st.session_state.project_b_opened = False
+                        st.rerun()
+                    else:
+                        st.error("Invalid email or password.")
+
+        with tab_signup:
+            with st.form("signup_form"):
+                new_email = st.text_input("New Email")
+                new_pass = st.text_input("Create Password", type="password")
+                signed_up = st.form_submit_button("Sign Up")
+                if signed_up:
+                    clean_new = new_email.strip().lower()
+                    clean_new_pass = new_pass.strip()
+                    if clean_new and clean_new_pass:
+                        users_db = _load_users()
+                        if isinstance(st.session_state.get("users"), dict):
+                            users_db.update(st.session_state["users"])
+                        users_db[clean_new] = clean_new_pass
+                        saved_ok, final_users = _save_users(users_db)
+                        st.session_state.users = final_users
+                        if not saved_ok:
+                            st.caption("Account active in this session.")
+                        st.session_state.logged_in = True
+                        st.session_state.current_user = clean_new
+                        st.session_state.active_project = None
+                        st.session_state.project_b_opened = False
+                        st.rerun()
+                    else:
+                        st.warning("Please enter both email and password.")
+
+    with col_r:
+        st.markdown(
+            """
+            <div class="card-mint">
+                <strong>Demo Credentials</strong><br><br>
+                Email: <code>amna@demo.com</code><br>
+                Password: <code>12345</code><br><br>
+                <small>Accounts are stored in <code>users_data.json</code>. On cloud reboots, commit <code>users_data.json</code> to GitHub if you want new sign-ups to survive full container resets.</small>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+
+def show_dashboard():
+    st.markdown(
+        f"""
+        <div class="soft-header">
+            <h1>Projects Dashboard</h1>
+            <p>Signed in as <strong>{st.session_state.current_user}</strong> — Select a project to open</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if st.button("Logout"):
+        st.session_state.logged_in = False
+        st.session_state.current_user = ""
+        st.session_state.active_project = None
+        st.session_state.project_b_opened = False
+        st.rerun()
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    c1, c2 = st.columns(2)
+
+    with c1:
+        st.markdown(
+            """
+            <div class="card-sky">
+                <h3>PROJECT A</h3>
+                <p><strong>ASL Sign Language Classifier</strong><br>
+                Deep learning sign language classification application.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown("<br>", unsafe_allow_html=True)
+        if st.button("Open PROJECT A", use_container_width=True, type="primary"):
+            st.session_state.active_project = "A"
+            st.rerun()
+
+    with
