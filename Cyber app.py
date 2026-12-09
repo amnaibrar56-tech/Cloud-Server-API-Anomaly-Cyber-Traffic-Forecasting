@@ -189,6 +189,7 @@ REPORT_URL = (
     "edit?usp=sharing&ouid=103764053973789051235&rtpof=true&sd=true"
 )
 YOUTUBE_URL = "https://youtu.be/4EfNxqeD-tI?si=UOynD-NkTGngYBx7"
+LINKEDIN_URL = "https://lnkd.in/p/d5QufwMC"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 USERS_FILE = os.path.join(BASE_DIR, "users_data.json")
 DEFAULT_USERS = {"amna@demo.com": "12345"}
@@ -603,6 +604,16 @@ def _apply_workspace_navbar_colors():
                     border: 1.5px solid #f43f5e !important;
                     border-radius: 10px !important;
                 }
+                .pb-li-link, .pb-li-link * {
+                    background: #c7d2fe !important;
+                    background-color: #c7d2fe !important;
+                    color: #312e81 !important;
+                    font-weight: 700 !important;
+                }
+                .pb-li-link {
+                    border: 1.5px solid #6366f1 !important;
+                    border-radius: 10px !important;
+                }
             `;
 
             function paintNavItems() {
@@ -621,6 +632,8 @@ def _apply_workspace_navbar_colors():
                         a.classList.add("pb-rp-link");
                     } else if (href.includes("youtu.be") || href.includes("youtube.com")) {
                         a.classList.add("pb-yt-link");
+                    } else if (href.includes("lnkd.in") || href.includes("linkedin.com")) {
+                        a.classList.add("pb-li-link");
                     }
                 });
             }
@@ -640,7 +653,7 @@ def render_project_b_workspace_navbar():
         '<div class="nav-bar-shell"><div class="nav-bar-title">Navigation Bar — Click to open Dashboard or Resources</div>',
         unsafe_allow_html=True,
     )
-    col_back, col_gh, col_sl, col_rp, col_yt = st.columns([1.2, 1.2, 1.2, 1.2, 1.2])
+    col_back, col_gh, col_sl, col_rp, col_yt, col_li = st.columns([1.15, 1, 1, 1, 1, 1])
 
     with col_back:
         if st.button("← Dashboard", use_container_width=True, key="pb_ws_dash"):
@@ -659,6 +672,9 @@ def render_project_b_workspace_navbar():
 
     with col_yt:
         st.link_button("YouTube", YOUTUBE_URL, use_container_width=True)
+
+    with col_li:
+        st.link_button("LinkedIn", LINKEDIN_URL, use_container_width=True)
 
     st.markdown("</div>", unsafe_allow_html=True)
     _apply_workspace_navbar_colors()
