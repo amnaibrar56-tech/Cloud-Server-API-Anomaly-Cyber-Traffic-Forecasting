@@ -544,7 +544,8 @@ def _apply_workspace_navbar_colors():
         <script>
         (function() {
             const doc = window.parent.document;
-            if (!doc) return;
+            const win = window.parent;
+            if (!doc || !win) return;
 
             const styleId = "pb-pastel-navbar-styles";
             let styleEl = doc.getElementById(styleId);
@@ -667,52 +668,76 @@ def _apply_workspace_navbar_colors():
                 }
                 badge.textContent = "Opening " + label + "...";
                 badge.style.display = "inline-block";
-                clearTimeout(window.__pbFeedbackTimer);
-                window.__pbFeedbackTimer = setTimeout(() => {
+                clearTimeout(win.__pbFeedbackTimer);
+                win.__pbFeedbackTimer = setTimeout(() => {
                     badge.style.display = "none";
                 }, 1800);
             }
 
-            function bindPressEffect(el, label) {
+            function openExternalNow(url) {
+                if (!url) return;
+                const opened = win.open(url, "_blank", "noopener,noreferrer");
+                if (!opened) {
+                    const tempLink = doc.createElement("a");
+                    tempLink.href = url;
+                    tempLink.target = "_blank";
+                    tempLink.rel = "noopener noreferrer";
+                    doc.body.appendChild(tempLink);
+                    tempLink.click();
+                    tempLink.remove();
+                }
+            }
+
+            function bindPressEffect(el, label, url) {
                 if (!el || el.dataset.pbBound === "1") return;
                 el.dataset.pbBound = "1";
                 el.classList.add("pb-nav-item");
-                const trigger = () => {
+                if (url) {
+                    el.setAttribute("target", "_blank");
+                    el.setAttribute("rel", "noopener noreferrer");
+                }
+                const animateClick = () => {
                     el.classList.add("is-clicking");
                     showClickFeedback(label);
                     setTimeout(() => el.classList.remove("is-clicking"), 260);
                 };
-                el.addEventListener("pointerdown", trigger);
-                el.addEventListener("click", trigger);
+                el.addEventListener("pointerdown", animateClick);
+                el.addEventListener("click", (ev) => {
+                    animateClick();
+                    if (url) {
+                        ev.preventDefault();
+                        openExternalNow(url);
+                    }
+                });
             }
 
             function paintNavItems() {
                 doc.querySelectorAll("button").forEach(btn => {
                     if ((btn.innerText || "").includes("Dashboard")) {
                         btn.classList.add("pb-dash-btn");
-                        bindPressEffect(btn, "Dashboard");
+                        bindPressEffect(btn, "Dashboard", null);
                     }
                 });
                 doc.querySelectorAll("a[href]").forEach(a => {
                     const href = a.getAttribute("href") || "";
                     if (href.includes("github.com")) {
                         a.classList.add("pb-gh-link");
-                        bindPressEffect(a, "GitHub");
+                        bindPressEffect(a, "GitHub", href);
                     } else if (href.includes("presentation")) {
                         a.classList.add("pb-sl-link");
-                        bindPressEffect(a, "Slides");
+                        bindPressEffect(a, "Slides", href);
                     } else if (href.includes("document")) {
                         a.classList.add("pb-rp-link");
-                        bindPressEffect(a, "Report");
+                        bindPressEffect(a, "Report", href);
                     } else if (href.includes("youtu.be") || href.includes("youtube.com")) {
                         a.classList.add("pb-yt-link");
-                        bindPressEffect(a, "YouTube");
+                        bindPressEffect(a, "YouTube", href);
                     } else if (href.includes("lnkd.in") || href.includes("linkedin.com")) {
                         a.classList.add("pb-li-link");
-                        bindPressEffect(a, "LinkedIn");
+                        bindPressEffect(a, "LinkedIn", href);
                     } else if (href.includes("kaggle.com")) {
                         a.classList.add("pb-ds-link");
-                        bindPressEffect(a, "Dataset");
+                        bindPressEffect(a, "Dataset", href);
                     }
                 });
             }
